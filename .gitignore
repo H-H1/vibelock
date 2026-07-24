@@ -1,0 +1,87 @@
+# ==================== 依赖 ====================
+node_modules/
+vendor/
+
+# ==================== 构建产物 ====================
+frontend/dist/
+backend/server
+backend/tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# ==================== IDE / 编辑器 ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# ==================== 操作系统 ====================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==================== 环境变量 / 密钥 ====================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+config.yaml.local
+backend/config/config.local.yaml
+
+# ==================== 日志 / 临时文件 ====================
+*.log
+*.tmp
+*.temp
+*.bak
+*.cache
+tmp/
+temp/
+*.pid
+*.seed
+
+# ==================== 测试 ====================
+*_test.go
+*_test.py
+test/
+tests/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+coverage/
+*.cover
+*.coverage
+
+# ==================== 数据库 ====================
+*.sqlite
+*.sqlite3
+mysql_data/
+backend/migrations/*.sql
+!.gitkeep
+
+# ==================== Go ====================
+
+# ==================== Git 个人配置 ====================
+.gitconfig
+.git-credentials
+.gitmodules.local
+
+# ==================== 压缩包 ====================
+*.zip
+*.tar.gz
+*.rar
+*.7z

@@ -1,0 +1,11 @@
+{
+  "name": "vibelock",
+  "version": "1.0.0",
+  "description": "VibeLock - AI 开发者代码加密授权 Skill。触发词：加密代码、给代码上锁、打包发布、代码加密、软件授权、vibelock",
+  "author": "熊黎",
+  "tools": [
+    "tools/obfuscator.py",
+    "tools/packager.py",
+    "tools/security_check.py"
+  ]
+}

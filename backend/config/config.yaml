@@ -1,0 +1,23 @@
+server:
+  port: ${SERVER_PORT:-8080}
+  mode: ${GIN_MODE:-debug}  # debug | release
+
+database:
+  host: ${DB_HOST:-127.0.0.1}
+  port: ${DB_PORT:-3306}
+  user: ${DB_USER:-root}
+  password: ${DB_PASSWORD:-vibelock}
+  name: ${DB_NAME:-vibelock}
+
+jwt:
+  secret: ${JWT_SECRET:-change-me-in-production}
+  expire_hours: 24
+
+license:
+  default_devices: 3
+  default_duration_days: 365
+  remind_days: [7, 3, 1]
+
+platform:
+  entry_fee: 99      # 商家入门费（元）
+  commission_rate: 10 # 商城抽佣比例（%）
