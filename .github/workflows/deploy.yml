@@ -59,6 +59,18 @@ jobs:
           ls -la frontend/dist 2>/dev/null || echo "no frontend/dist"
           ls -la frontend/unpackage 2>/dev/null || echo "no frontend/unpackage"
 
+      # ========== 5.6 准备服务器目录（清理 docker 误建的同名目录） ==========
+      - name: Prepare server directories
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          script: |
+            # 若 nginx.conf 是 docker 挂载时自动创建的目录，先删除，否则文件会传进目录里
+            if [ -d /vibelock/nginx.conf ]; then rm -rf /vibelock/nginx.conf; fi
+            mkdir -p /vibelock/h5
+
       # ========== 6. 部署静态文件到服务器 ==========
       - name: Deploy static files
         uses: appleboy/scp-action@v0.1.7
@@ -70,14 +82,14 @@ jobs:
           target: "/vibelock/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
 
-      # ========== 7. 部署 Nginx 配置（如果需要） ==========
+      # ========== 7. 部署 Nginx 配置（仓库根目录的 nginx.conf） ==========
       - name: Deploy nginx config
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "frontend/nginx/*"
+          source: "nginx.conf"
           target: "/vibelock/"
 
       # ========== 8. 重启服务 ==========
