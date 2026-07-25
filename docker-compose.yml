@@ -1,44 +1,67 @@
-version: '3.8'
-
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: vibelock-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: vibelock-postgres
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "5432:5432"
     environment:
-      MYSQL_ROOT_PASSWORD: vibelock
-      MYSQL_DATABASE: vibelock
-      MYSQL_CHARSET: utf8mb4
-      MYSQL_COLLATION: utf8mb4_unicode_ci
+      TZ: Asia/Shanghai
+      POSTGRES_PASSWORD: vibelockPXDN93VRKUm8TeE7
+      POSTGRES_DB: vibelock
+      POSTGRES_USER: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=100"
+      - "-c"
+      - "shared_buffers=128MB"
+      - "-c"
+      - "dynamic_shared_memory_type=posix"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./backend/migrations:/docker-entrypoint-initdb.d
-
-  backend:
-    build: ./backend
-    container_name: vibelock-backend
+      - ./data/postgres/data:/var/lib/postgresql/data
+      - ./dal/data/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - vibelock
+  redis:
+    image: redis:7.4-alpine
+    container_name: vibelock-redis
     restart: unless-stopped
     ports:
-      - "8080:8080"
-    depends_on:
-      - mysql
+      - "6379:6379"
     environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_USER: root
-      DB_PASSWORD: vibelock
-      DB_NAME: vibelock
-
-  frontend:
-    build: ./frontend
-    container_name: vibelock-frontend
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    depends_on:
-      - backend
-
-volumes:
-  mysql_data:
+      TZ: Asia/Shanghai
+    command:
+      - "redis-server"
+      - "--requirepass"                    # 密码认证（可选，生产环境建议开启）
+      - "vibelockRedis2026"
+      - "--appendonly"                     # 开启 AOF 持久化
+      - "yes"
+      - "--appendfsync"                    # 每秒刷盘，平衡性能与安全
+      - "everysec"
+      - "--maxmemory"                      # 最大内存限制
+      - "256mb"
+      - "--maxmemory-policy"               # 内存淘汰策略（LRU）
+      - "allkeys-lru"
+      - "--save"                           # RDB 快照：900秒内至少1次修改
+      - "900 1"
+      - "--save 300 10"                    # 300秒内至少10次修改
+      - "--save 60 10000"                  # 60秒内至少10000次修改
+      - "--stop-writes-on-bgsave-error"    # 磁盘满时停止写入
+      - "yes"
+      - "--bind 0.0.0.0"
+      - "--protected-mode yes"                         # 开启保护模式
+      - "--rename-command CONFIG CONFIG_hyz202600724"           # 重命名危险命令防爆破
+      - "--rename-command FLUSHALL FLUSHALL_hyz202600724"
+      - "--rename-command FLUSHDB FLUSHDB_hyz202600724" 
+    volumes:
+      - ./data/redis/data:/data
+    networks:
+      - vibelock      
+networks:
+  vibelock:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16

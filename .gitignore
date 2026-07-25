@@ -1,87 +1,144 @@
-# ==================== 依赖 ====================
-node_modules/
-vendor/
+# ============================================
+# 前端 (Frontend)
+# ============================================
+# 依赖
+frontend/node_modules/
+frontend/.pnpm-store/
 
-# ==================== 构建产物 ====================
+# 构建产物
 frontend/dist/
-backend/server
-backend/tmp/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+frontend/.vite/
+frontend/*.local
 
-# ==================== IDE / 编辑器 ====================
+# 日志
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# ============================================
+# 后端 (Backend)
+# ============================================
+# Go 编译产物
+backend/*.exe
+backend/*.exe~
+backend/*.test
+backend/*.out
+backend/*.prof
+backend/*.so
+backend/*.dylib
+backend/*.dll
+backend/*.a
+
+# Go 工作区文件
+backend/go.work
+backend/go.work.sum
+
+# 测试覆盖率
+backend/*.cover
+backend/*.coverprofile
+backend/coverage.html
+backend/coverage.out
+
+# ============================================
+# 数据库 (Database)
+# ============================================
+# PostgreSQL 数据目录 (包含实际数据，绝对不要提交!)
+data/postgres/data/
+!data/postgres/data/.gitkeep
+
+# 数据库备份
+*.sqlite
+*.db
+*.sql.gz
+*.dump
+
+# ============================================
+# 环境配置 (Environment)
+# ============================================
+.env
+.env.local
+.env.*.local
+*.secret
+*.key
+*.pem
+*.crt
+
+# ============================================
+# IDE 和编辑器
+# ============================================
+# JetBrains (GoLand, WebStorm, IntelliJ)
 .idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code
 .vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Vim
 *.swp
 *.swo
 *~
-.project
-.classpath
-.settings/
-*.sublime-workspace
-*.sublime-project
+.*.swp
 
-# ==================== 操作系统 ====================
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ============================================
+# 操作系统
+# ============================================
 .DS_Store
 .DS_Store?
 ._*
-Thumbs.db
+.Spotlight-V100
+.Trashes
 ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
+Thumbs.db
+*.tmp
 
-# ==================== 环境变量 / 密钥 ====================
-.env
-.env.*
-!.env.example
-*.key
-*.pem
-config.yaml.local
-backend/config/config.local.yaml
-
-# ==================== 日志 / 临时文件 ====================
+# ============================================
+# 日志和临时文件
+# ============================================
 *.log
 *.tmp
 *.temp
-*.bak
-*.cache
+logs/
 tmp/
 temp/
-*.pid
-*.seed
 
-# ==================== 测试 ====================
-*_test.go
-*_test.py
-test/
-tests/
-__pycache__/
-*.pyc
-*.pyo
-.pytest_cache/
-coverage/
-*.cover
-*.coverage
-
-# ==================== 数据库 ====================
-*.sqlite
-*.sqlite3
-mysql_data/
-backend/migrations/*.sql
-!.gitkeep
-
-# ==================== Go ====================
-
-# ==================== Git 个人配置 ====================
-.gitconfig
-.git-credentials
-.gitmodules.local
-
-# ==================== 压缩包 ====================
+# ============================================
+# 其他
+# ============================================
+# 打包文件
 *.zip
 *.tar.gz
 *.rar
 *.7z
+
+# 二进制文件
+*.bin
+*.pkg
+*.deb
+*.rpm
+
+# 文档生成
+*.pdf
+*.docx
+*.pptx
+# 屏蔽所有 data 目录下的数据
+data/
+data/*
+!data/.gitkeep
+!data/**/.gitkeep
+
+# 包含敏感信息的配置文件 (示例)
+backend/config/config.local.yaml
+backend/config/config.prod.yaml

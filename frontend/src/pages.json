@@ -1,0 +1,47 @@
+{
+  "easycom": {
+    "autoscan": true
+  },
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "VibeLock" }
+    },
+    {
+      "path": "pages/marketplace/index",
+      "style": { "navigationBarTitleText": "开发者商城" }
+    },
+    {
+      "path": "pages/courses/index",
+      "style": { "navigationBarTitleText": "课程" }
+    },
+    {
+      "path": "pages/my/index",
+      "style": { "navigationBarTitleText": "我的" }
+    },
+    {
+      "path": "pages/auth/login",
+      "style": { "navigationBarTitleText": "登录" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "VibeLock",
+    "navigationBarBackgroundColor": "#0a0f1c",
+    "backgroundColor": "#050810",
+    "backgroundColorTop": "#050810",
+    "backgroundColorBottom": "#050810"
+  },
+  "tabBar": {
+    "color": "#5a6378",
+    "selectedColor": "#00ff88",
+    "backgroundColor": "#0a0f1c",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/marketplace/index", "text": "商城" },
+      { "pagePath": "pages/courses/index", "text": "课程" },
+      { "pagePath": "pages/my/index", "text": "我的" }
+    ]
+  }
+}
