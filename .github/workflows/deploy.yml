@@ -5,10 +5,12 @@ on:
     branches: [master, main]
     # 只监听 frontend 目录下的所有文件变化
     paths:
-      - 'frontend/**'              # frontend 目录下所有文件
-      - 'backend/**'              # backend 目录下所有文件
-      # 如果 docker-compose 或 nginx 配置在根目录，需要额外监听
-      - 'docker-compose.yml'       # 如果根目录有 docker-compose
+      - 'frontend/**'
+      - 'backend/**'
+      - 'website/**'
+      - 'shared/**'
+      - 'deploy/**'
+      - 'docker-compose.yml'
       - '.github/**'      
 
   
@@ -70,6 +72,8 @@ jobs:
             # 若 nginx.conf 是 docker 挂载时自动创建的目录，先删除，否则文件会传进目录里
             if [ -d /vibelock/nginx.conf ]; then rm -rf /vibelock/nginx.conf; fi
             mkdir -p /vibelock/h5
+            mkdir -p /vibelock/website
+            mkdir -p /vibelock/shared/assets
 
       # ========== 6. 部署静态文件到服务器 ==========
       - name: Deploy static files
@@ -82,15 +86,47 @@ jobs:
           target: "/vibelock/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
 
-      # ========== 7. 部署 Nginx 配置（前端 + 官网） ==========
+      # ========== 6.5 部署官网文件到服务器 ==========
+      - name: Deploy website files
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "website/*"
+          target: "/vibelock/website/"
+          strip_components: 1
+
+      # ========== 6.6 部署共享资源到服务器 ==========
+      - name: Deploy shared assets
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "shared/assets/*"
+          target: "/vibelock/shared/assets/"
+          strip_components: 2
+
+      # ========== 7. 部署 Nginx 配置 ==========
       - name: Deploy nginx config
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "frontend/nginx/conf.d/nginx.conf,deploy/nginx/website.conf"
+          source: "frontend/nginx/conf.d/nginx.conf"
           target: "/vibelock/conf.d/"
+
+      # ========== 7.5 部署 docker-compose.yml ==========
+      - name: Deploy docker-compose
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "docker-compose.yml"
+          target: "/vibelock/"
 
       # ========== 8. 重启服务 ==========
       - name: Reload services
