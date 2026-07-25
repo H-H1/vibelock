@@ -5,10 +5,12 @@ on:
     branches: [master, main]
     # 只监听 frontend 目录下的所有文件变化
     paths:
-      - 'frontend/**'              # frontend 目录下所有文件
-      - 'backend/**'              # backend 目录下所有文件
-      # 如果 docker-compose 或 nginx 配置在根目录，需要额外监听
-      - 'docker-compose.yml'       # 如果根目录有 docker-compose
+      - 'frontend/**'
+      - 'backend/**'
+      - 'website/**'
+      - 'shared/**'
+      - 'deploy/**'
+      - 'docker-compose.yml'
       - '.github/**'      
 
   
@@ -93,15 +95,16 @@ jobs:
           target: "/vibelock/nginx/conf.d/"
           strip_components: 3      # 剥离 frontend/nginx/conf.d/，文件落在 /vibelock/nginx/conf.d/nginx.conf
 
-      - name: Deploy website nginx config
+
+      # ========== 7.5 部署 docker-compose.yml ==========
+      - name: Deploy docker-compose
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "deploy/nginx/website.conf"
-          target: "/vibelock/deploy/nginx/"
-          strip_components: 2      # 剥离 deploy/nginx/，文件落在 /vibelock/deploy/nginx/website.conf
+          source: "docker-compose.yml"
+          target: "/vibelock/"
 
       # ========== 8. 重启服务 ==========
       - name: Reload services
