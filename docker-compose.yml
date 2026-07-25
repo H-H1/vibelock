@@ -73,15 +73,33 @@ services:
     networks:
       - vibelock
     restart: always
-    command: ["nginx", "-g", "pid /tmp/nginx.pid; daemon off;"]      
+    command: ["nginx", "-g", "daemon off;"]
 
   vibeLock-backend:
-    image: vibeLock-backend:v1.0.0
+    image: vibelock-backend:v1.0.0
     container_name: vibeLock-backend
     environment:
-      - mode=prod
+      # 生产模式（Gin release）
+      - GIN_MODE=release
+      - SERVER_PORT=8090
+      # PostgreSQL 指向同网络的 postgres 容器（服务名即主机名）
+      - DB_DRIVER=postgres
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=vibelockPXDN93VRKUm8TeE7
+      - DB_NAME=vibelock
+      # Redis 指向同网络的 redis 容器
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=vibelockRedis2026
+      # 生产环境务必修改 JWT 密钥
+      - JWT_SECRET=please-change-me-in-production
     ports:
       - "8090:8090"
+    depends_on:
+      - postgres
+      - redis
     networks:
       - vibelock
     restart: always        

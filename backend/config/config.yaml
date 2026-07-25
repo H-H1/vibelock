@@ -10,6 +10,12 @@ database:
   password: ${DB_PASSWORD:-vibelockPXDN93VRKUm8TeE7}
   name: ${DB_NAME:-vibelock}
 
+redis:
+  host: ${REDIS_HOST:-127.0.0.1}
+  port: ${REDIS_PORT:-6379}
+  password: ${REDIS_PASSWORD:-vibelockRedis2026}
+  db: ${REDIS_DB:-0}
+
 jwt:
   secret: ${JWT_SECRET:-change-me-in-production}
   expire_hours: 24
