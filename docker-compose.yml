@@ -67,17 +67,14 @@ services:
     volumes:
       # 挂载 uni-app H5 构建产物目录（先执行 cd frontend && npm run build:h5）
       - ./h5:/usr/share/nginx/html/build/h5:ro
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      # 该文件是完整主配置（含 events/http），必须挂载为 nginx.conf 主配置
+      - ./nginx/conf.d/nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
       - "80:80"
     networks:
       - vibelock
     restart: always
-<<<<<<< HEAD
-    command: ["nginx", "-g", "daemon off;"]
-=======
     command: ["nginx", "-g", "pid /tmp/nginx.pid; daemon off;"]
->>>>>>> 622c72e4c5c472a3753b5ffec9d0a27e3a847502
 
   vibeLock-backend:
     image: vibelock-backend:v1.0.0

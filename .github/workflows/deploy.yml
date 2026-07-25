@@ -67,9 +67,9 @@ jobs:
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
           script: |
-            # 若 nginx.conf 是 docker 挂载时自动创建的目录，先删除，否则文件会传进目录里
-            if [ -d /vibelock/nginx.conf ]; then rm -rf /vibelock/nginx.conf; fi
-            mkdir -p /vibelock/h5
+            # 清理 docker 挂载时误建的同名目录（文件类挂载源若不存在，docker 会建成目录）
+            if [ -d /vibelock/nginx/conf.d/nginx.conf ]; then rm -rf /vibelock/nginx/conf.d/nginx.conf; fi
+            mkdir -p /vibelock/h5 /vibelock/nginx/conf.d /vibelock/deploy/nginx
 
       # ========== 6. 部署静态文件到服务器 ==========
       - name: Deploy static files
@@ -82,15 +82,26 @@ jobs:
           target: "/vibelock/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
 
-      # ========== 7. 部署 Nginx 配置（前端 + 官网） ==========
-      - name: Deploy nginx config
+      # ========== 7. 部署 Nginx 配置（前端主配置 + 官网 server 配置） ==========
+      - name: Deploy frontend nginx config
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "frontend/nginx/conf.d/nginx.conf,deploy/nginx/website.conf"
-          target: "/vibelock/conf.d/"
+          source: "frontend/nginx/conf.d/nginx.conf"
+          target: "/vibelock/nginx/conf.d/"
+          strip_components: 3      # 剥离 frontend/nginx/conf.d/，文件落在 /vibelock/nginx/conf.d/nginx.conf
+
+      - name: Deploy website nginx config
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "deploy/nginx/website.conf"
+          target: "/vibelock/deploy/nginx/"
+          strip_components: 2      # 剥离 deploy/nginx/，文件落在 /vibelock/deploy/nginx/website.conf
 
       # ========== 8. 重启服务 ==========
       - name: Reload services
