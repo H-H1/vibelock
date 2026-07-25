@@ -32,4 +32,5 @@ language: zh-CN
 rules:
   - subject: 标题应简洁明了，不超过 50 个字符
   - body: 正文应详细描述变更内容，使用中文
-  - footer: 可包含关联的 issue 编号等信息
+  - 需要在最后直接输出让我复制的提交信息文本，如feat(xxx): 新增登录功能
+

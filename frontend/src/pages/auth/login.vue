@@ -10,13 +10,33 @@
       <view class="auth-form">
         <view class="form-item">
           <text class="label">邮箱</text>
-          <input
-            v-model.trim="form.email"
-            class="input"
-            type="text"
-            placeholder="请输入邮箱"
-            placeholder-class="placeholder"
-          />
+          <view class="email-row">
+            <input
+              v-model.trim="form.emailPrefix"
+              class="input email-prefix-input"
+              type="text"
+              placeholder="请输入邮箱前缀"
+              placeholder-class="placeholder"
+              @input="showSuffixList = true"
+              @focus="showSuffixList = true"
+              @blur="onEmailBlur"
+            />
+            <view class="suffix-current" @tap="showSuffixList = !showSuffixList">
+              <text class="suffix-current-text">{{ form.suffix }}</text>
+              <text class="suffix-arrow">{{ showSuffixList ? '▲' : '▼' }}</text>
+            </view>
+          </view>
+          <!-- 后缀下拉列表 -->
+          <view v-if="showSuffixList && filteredSuffixes.length" class="suffix-list">
+            <view
+              v-for="s in filteredSuffixes"
+              :key="s"
+              class="suffix-item"
+              @tap="pickSuffix(s)"
+            >
+              <text class="suffix-item-text">{{ form.emailPrefix || 'example' }}{{ s }}</text>
+            </view>
+          </view>
         </view>
 
         <view class="form-item">
@@ -56,7 +76,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, onUnmounted } from 'vue'
+import { reactive, ref, computed, onUnmounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/store/auth'
 import { sendCode } from '@/api/auth'
@@ -64,7 +84,27 @@ import { redirectAfterLogin } from '@/utils/auth'
 
 const authStore = useAuthStore()
 
-const form = reactive({ email: '', code: '' })
+// 常见邮箱后缀
+const EMAIL_SUFFIXES = [
+  '@qq.com',
+  '@163.com',
+  '@126.com',
+  '@gmail.com',
+  '@outlook.com',
+  '@hotmail.com',
+  '@foxmail.com',
+  '@sina.com',
+  '@sohu.com',
+  '@139.com',
+  '@aliyun.com',
+  '@yeah.net',
+  '@icloud.com',
+  '@tom.com',
+  '@189.cn',
+  '@wo.cn'
+]
+
+const form = reactive({ emailPrefix: '', suffix: '@qq.com', code: '' })
 const loading = ref(false)
 const sending = ref(false)
 const counting = ref(false)
@@ -72,13 +112,47 @@ const countdown = ref(60)
 const errorMsg = ref('')
 const successMsg = ref('')
 const redirect = ref('')
+const showSuffixList = ref(false)
 let timer = null
+
+// 完整邮箱地址
+const fullEmail = computed(() => {
+  // 用户若直接输入了含 @ 的完整邮箱，优先使用输入值
+  if (form.emailPrefix.includes('@')) return form.emailPrefix.trim().toLowerCase()
+  return form.emailPrefix ? (form.emailPrefix + form.suffix).toLowerCase() : ''
+})
+
+// 前缀里输入了 @ 时，按用户输入的部分后缀过滤列表
+const filteredSuffixes = computed(() => {
+  const atIndex = form.emailPrefix.indexOf('@')
+  if (atIndex === -1) return EMAIL_SUFFIXES
+  const partial = form.emailPrefix.slice(atIndex).toLowerCase()
+  const list = EMAIL_SUFFIXES.filter(s => s.startsWith(partial))
+  return list.length ? list : EMAIL_SUFFIXES
+})
 
 onLoad((options) => {
   redirect.value = options?.redirect ? decodeURIComponent(options.redirect) : ''
 })
 
 onUnmounted(() => { if (timer) clearInterval(timer) })
+
+function pickSuffix(s) {
+  // 去掉前缀中已输入的 @ 及以后部分，统一由选择器拼接
+  const atIndex = form.emailPrefix.indexOf('@')
+  if (atIndex !== -1) form.emailPrefix = form.emailPrefix.slice(0, atIndex)
+  form.suffix = s
+  showSuffixList.value = false
+}
+
+function onEmailBlur() {
+  // 延迟收起，避免点击列表项时 blur 先触发导致 tap 失效
+  setTimeout(() => { showSuffixList.value = false }, 150)
+}
+
+function validEmail() {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fullEmail.value)
+}
 
 function startCountdown() {
   counting.value = true
@@ -94,7 +168,7 @@ function startCountdown() {
 
 async function handleSendCode() {
   if (counting.value || sending.value) return
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+  if (!validEmail()) {
     errorMsg.value = '请输入正确的邮箱'
     successMsg.value = ''
     return
@@ -103,7 +177,7 @@ async function handleSendCode() {
   successMsg.value = ''
   sending.value = true
   try {
-    const res = await sendCode({ email: form.email, type: 'login' })
+    const res = await sendCode({ email: fullEmail.value, type: 'login' })
     successMsg.value = res.message || '验证码已发送，请查收邮件'
     startCountdown()
   } catch (err) {
@@ -115,7 +189,7 @@ async function handleSendCode() {
 
 async function handleSubmit() {
   if (loading.value) return
-  if (!form.email || !form.code) {
+  if (!validEmail() || !form.code) {
     errorMsg.value = '请输入邮箱和验证码'
     return
   }
@@ -123,7 +197,7 @@ async function handleSubmit() {
   successMsg.value = ''
   loading.value = true
   try {
-    await authStore.login(form.email, form.code)
+    await authStore.login(fullEmail.value, form.code)
     uni.showToast({ title: '登录成功', icon: 'success' })
     setTimeout(() => redirectAfterLogin(redirect.value), 500)
   } catch (err) {
@@ -208,6 +282,66 @@ function goHome() {
 
 .placeholder {
   color: var(--text-2);
+}
+
+/* 邮箱前缀 + 后缀选择 */
+.email-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.email-prefix-input {
+  flex: 1;
+}
+
+.suffix-current {
+  flex-shrink: 0;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 0 24rpx;
+  background: var(--bg-2);
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+}
+
+.suffix-current-text {
+  color: var(--text-0);
+  font-size: 28rpx;
+}
+
+.suffix-arrow {
+  color: var(--text-2);
+  font-size: 20rpx;
+}
+
+.suffix-list {
+  margin-top: 12rpx;
+  background: var(--bg-2);
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+  max-height: 480rpx;
+  overflow-y: auto;
+}
+
+.suffix-item {
+  padding: 24rpx 28rpx;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.suffix-item:last-child {
+  border-bottom: none;
+}
+
+.suffix-item:active {
+  background: var(--accent-soft);
+}
+
+.suffix-item-text {
+  color: var(--text-0);
+  font-size: 28rpx;
 }
 
 .code-row {
