@@ -9,6 +9,7 @@ on:
       - 'backend/**'              # backend 目录下所有文件
       # 如果 docker-compose 或 nginx 配置在根目录，需要额外监听
       - 'docker-compose.yml'       # 如果根目录有 docker-compose
+      - '.github/**'      
 
   
   workflow_dispatch:                # 允许手动触发
@@ -49,6 +50,14 @@ jobs:
           echo "✅ Frontend build completed"
           ls -la dist/build/h5/    # 查看构建产物
           cd ..
+
+      # ========== 5.5 定位构建产物（调试用） ==========
+      - name: Locate build output
+        run: |
+          pwd
+          find frontend -maxdepth 5 -name "index.html" -path "*h5*" || true
+          ls -la frontend/dist 2>/dev/null || echo "no frontend/dist"
+          ls -la frontend/unpackage 2>/dev/null || echo "no frontend/unpackage"
 
       # ========== 6. 部署静态文件到服务器 ==========
       - name: Deploy static files
