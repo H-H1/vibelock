@@ -82,14 +82,14 @@ jobs:
           target: "/vibelock/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
 
-      # ========== 7. 部署 Nginx 配置（仓库根目录的 nginx.conf） ==========
+      # ========== 7. 部署 Nginx 配置（前端 + 官网） ==========
       - name: Deploy nginx config
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "nginx/conf.d/*"               # 要上传的本地文件路径
+          source: "frontend/nginx/conf.d/nginx.conf,deploy/nginx/website.conf"
           target: "/vibelock/conf.d/"
 
       # ========== 8. 重启服务 ==========
