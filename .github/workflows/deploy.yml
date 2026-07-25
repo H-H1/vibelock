@@ -1,0 +1,84 @@
+name: Deploy Frontend to Server
+
+on:
+  push:
+    branches: [master, main]
+    # 只监听 frontend 目录下的所有文件变化
+    paths:
+      - 'frontend/**'              # frontend 目录下所有文件
+      - 'backend/**'              # backend 目录下所有文件
+      # 如果 docker-compose 或 nginx 配置在根目录，需要额外监听
+      - 'docker-compose.yml'       # 如果根目录有 docker-compose
+
+  
+  workflow_dispatch:                # 允许手动触发
+
+jobs:
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # ========== 1. 检出代码 ==========
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ========== 2. 设置 Node.js ==========
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # ========== 3. 设置 pnpm ==========
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10.32.1
+
+      # ========== 4. 安装依赖 ==========
+      - name: Install dependencies
+        run: |
+          cd frontend              # 进入 frontend 目录
+          pnpm install
+          cd ..
+
+      # ========== 5. 构建前端 ==========
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build:h5         # 根据你的实际构建命令调整
+          echo "✅ Frontend build completed"
+          ls -la dist/build/h5/    # 查看构建产物
+          cd ..
+
+      # ========== 6. 部署静态文件到服务器 ==========
+      - name: Deploy static files
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "dist/build/h5/*"
+          target: "/vibeLock/h5/"
+          strip_components: 3      # 删除 frontend/dist/build/h5/ 这4层目录
+
+      # ========== 7. 部署 Nginx 配置（如果需要） ==========
+      - name: Deploy nginx config
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "nginx.conf"
+          target: "/vibeLock/"
+
+      # ========== 8. 重启服务 ==========
+      - name: Reload services
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          script: |
+            cd /vibeLock/
+            docker compose up -d --build
+            echo "✅ Frontend deployment completed at $(date)"

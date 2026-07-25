@@ -128,6 +128,7 @@ temp/
 *.pkg
 *.deb
 *.rpm
+h5/
 
 # 文档生成
 *.pdf
