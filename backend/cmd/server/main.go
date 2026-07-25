@@ -28,6 +28,14 @@ func main() {
 		log.Fatalf("Init database failed: %v", err)
 	}
 
+	// 2.1 连接 Redis（prod 环境经环境变量指向 vibelock 网络下的 redis 容器）
+	rdb, err := db.InitRedis(cfg)
+	if err != nil {
+		log.Fatalf("Init redis failed: %v", err)
+	}
+	defer rdb.Close()
+	log.Printf("Redis connected: %s:%s", cfg.Redis.Host, cfg.Redis.Port)
+
 	// 3. 自动迁移表结构（等价于 migrations/001_create_auth_tables.sql）
 	if err := gormDB.AutoMigrate(
 		&user.User{},
