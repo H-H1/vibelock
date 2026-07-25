@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于 VibeLock · 我们是产品的第一批用户</title>
+<meta name="description" content="VibeLock 创始团队：熊黎（13 年 IT 高级工程师，产品战略 + 商业架构）与黄延中（前字节后端工程师，全栈 Go/Rust/Vue）。两人均深度使用 Vibe Coding——是产品的目标用户，也是产品的建造者。">
+<link rel="icon" type="image/svg+xml" href="../shared/assets/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<canvas id="binaryRain" aria-hidden="true"></canvas>
+
+<!-- 背景：渐变光球（全站，克制低透明） -->
+<div class="orb-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ===== Navbar（4 页共享结构） ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <span class="logo-icon">V</span>
+      <span>Vibe<span class="accent">Lock</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="product.html">产品</a>
+      <a href="pricing.html">定价</a>
+      <a href="about.html" class="active">关于</a>
+      <a href="#" class="nav-placeholder" title="商城模块开发中">商城</a>
+      <a href="#" class="nav-placeholder" title="社区模块开发中">社区</a>
+    </div>
+    <div class="nav-actions">
+      <span class="btn btn-disabled" title="内测即将开放">进入商城 · 即将开放</span>
+      <a class="btn btn-primary" href="about.html#beta">加入内测</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">☰</button>
+  </div>
+</nav>
+
+<!-- ===== 页头 ===== -->
+<section class="page-hero">
+  <div class="container">
+    <span class="section-eyebrow reveal">// 关于 VibeLock</span>
+    <h1 class="section-title reveal" style="--d:.08s">我们是产品的<strong>第一批用户</strong></h1>
+    <p class="section-desc reveal" style="--d:.16s">两人均深度使用 Vibe Coding——是产品的目标用户，也是产品的建造者。</p>
+  </div>
+</section>
+
+<!-- ===== 团队 ===== -->
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">// 核心团队</span>
+      <h2 class="section-title">一个小而完整的<strong>创始团队</strong></h2>
+    </div>
+    <div class="team-grid">
+      <div class="card team-card t1 reveal">
+        <div class="team-avatar">熊</div>
+        <div class="team-name">熊黎</div>
+        <div class="team-role">创始人 · 产品战略 + 商业架构</div>
+        <p class="team-bio">13 年 IT 高级工程师。负责 VibeLock 整体架构、License 授权引擎、Skill 与官网。</p>
+      </div>
+      <div class="card team-card t2 reveal" style="--d:.08s">
+        <div class="team-avatar">黄</div>
+        <div class="team-name">黄延中</div>
+        <div class="team-role">联合创始人 · 全栈开发 + 部署</div>
+        <p class="team-bio">前字节后端开发工程师，全栈（Go/Rust/Vue），Vibe Coding 1.5 年。负责平台后端、商城与商家后台、云端部署。</p>
+      </div>
+    </div>
+    <div class="section-header center reveal" style="--d:.16s">
+      <p class="section-desc">技术栈互补：熊黎偏产品/商业，黄延中偏工程/全栈。项目已提交 AI 创造力大赛初赛作品。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 演进路线 ===== -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">// 演进路线</span>
+      <h2 class="section-title">三层漏斗，<strong>逐层放大</strong>单客价值</h2>
+    </div>
+    <div class="roadmap">
+      <div class="road-item r1 reveal">
+        <div class="phase">L1 · 入口层 — 已就绪</div>
+        <h3>加密授权 + 软件商城</h3>
+        <p>AI Agent Skill 切入，代码混淆、AES-256 加密、硬件指纹授权、商城分发。授权额度续费是你的持续收入来源。</p>
+      </div>
+      <div class="road-item r2 reveal" style="--d:.08s">
+        <div class="phase">L2 · 服务层 — 展示 + 对接</div>
+        <h3>商业化一站式服务</h3>
+        <p>企业注册、知识产权、财税、算力资源、AI 课程。初期平台展示 + 合作方对接，后期逐步自营。</p>
+      </div>
+      <div class="road-item r3 reveal" style="--d:.16s">
+        <div class="phase">L3 · 资本层 — 远期规划</div>
+        <h3>投融资对接</h3>
+        <p>平台沉淀开发者数据，精准筛选优质项目：FA 撮合、直投、孵化。第一层验证产品力，第二层验证商业化能力。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 愿景陈述 ===== -->
+<section class="section">
+  <div class="container">
+    <div class="vision-box reveal">
+      <span class="section-eyebrow amber">// 为什么做 VibeLock</span>
+      <div class="quote">AI 让普通人也能做软件，<br>但<strong>没人帮他们商业化</strong>。</div>
+      <p class="section-desc">中国 AI 智能体市场约 311 亿元，AI 编程工具覆盖 3000 万+ 开发者，但仅 6% 实现变现。VibeLock 要填补的，就是这个商业化服务缺口。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 加入内测 CTA ===== -->
+<section class="section" id="beta">
+  <div class="container">
+    <div class="cta-box reveal">
+      <h2 class="cta-title"><span class="green">内测通道</span></h2>
+      <p class="cta-desc">内测资格通过飞书内测群发放。扫码加入，首批种子用户可获 1V1 加密指导。</p>
+      <div class="beta-qr reveal">
+        <img src="assets/images/vibelock-beta-qrcode.png" alt="VibeLock 飞书内测群二维码">
+        <div class="beta-qr-caption">扫码加入飞书内测群</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer（4 页共享结构） ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="nav-logo" href="index.html">
+          <span class="logo-icon">V</span>
+          <span>Vibe<span class="accent">Lock</span></span>
+        </a>
+        <p>面向 Vibe Coding 时代的 AI 开发者商业化一站式平台。加密是钩子，授权是锁定，服务是纵深，资本是天花板。</p>
+      </div>
+      <div class="footer-col">
+        <h4>产品</h4>
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="product.html">产品</a></li>
+          <li><a href="pricing.html">定价</a></li>
+          <li><a href="about.html">关于</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>平台</h4>
+        <ul>
+          <li><span>软件商城<span class="soon">// 内测开放</span></span></li>
+          <li><span>课程中心<span class="soon">// 内测开放</span></span></li>
+          <li><span>开发者后台<span class="soon">// 内测开放</span></span></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>开始</h4>
+        <ul>
+          <li><a href="about.html#beta">加入内测</a></li>
+          <li><span>VibeLock Skill<span class="soon">// 审核中</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 VibeLock · AI 开发者的商业化操作系统</span>
+      <span>v1.0 · 内测版</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/effects.js"></script>
+</body>
+</html>
