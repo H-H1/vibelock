@@ -89,8 +89,8 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "nginx.conf"
-          target: "/vibelock/"
+          source: "nginx/conf.d/*"               # 要上传的本地文件路径
+          target: "/vibelock/conf.d/"
 
       # ========== 8. 重启服务 ==========
       - name: Reload services
