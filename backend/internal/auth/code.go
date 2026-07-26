@@ -17,6 +17,12 @@ import (
 	"gorm.io/gorm"
 )
 
+// Redis key 前缀
+const (
+	codeKeyPrefix   = "vibelock:code:"    // 验证码存储：vibelock:code:{type}:{email}
+	codeCooldownKey = "vibelock:code:cd:" // 重发冷却：vibelock:code:cd:{type}:{email}
+)
+
 // 验证码相关错误
 var (
 	ErrEmailRegistered    = errors.New("该邮箱已注册，请直接登录")
@@ -63,26 +69,21 @@ func (s *Service) SendCode(emailAddr, codeType string) error {
 		return errors.New("不支持的验证码类型")
 	}
 
-	// 2. 60秒重发限制
-	var latest user.VerificationCode
-	err := s.db.Where("identifier = ? AND type = ?", emailAddr, codeType).
-		Order("id DESC").First(&latest).Error
-	if err == nil && time.Since(latest.CreatedAt) < codeResendInterval {
+	// 2. 60秒重发限制（Redis 冷却键）
+	cdKey := codeCooldownKey + codeType + ":" + emailAddr
+	exists, _ := s.rdb.Exists(s.ctx, cdKey).Result()
+	if exists > 0 {
 		return ErrSendTooFrequent
 	}
 
-	// 3. 生成 6 位数字验证码，哈希后入库
+	// 3. 生成 6 位数字验证码，哈希后存入 Redis（10 分钟过期）
 	code := generateCode()
-	vc := user.VerificationCode{
-		Identifier: emailAddr,
-		CodeHash:   utils.SHA256Hex(code),
-		Type:       codeType,
-		ExpiresAt:  time.Now().Add(codeTTL),
-		CreatedAt:  time.Now(),
+	codeKey := codeKeyPrefix + codeType + ":" + emailAddr
+	if err := s.rdb.Set(s.ctx, codeKey, utils.SHA256Hex(code), codeTTL).Err(); err != nil {
+		return fmt.Errorf("验证码存储失败，请稍后重试")
 	}
-	if err := s.db.Create(&vc).Error; err != nil {
-		return err
-	}
+	// 设置重发冷却键（60 秒过期）
+	s.rdb.Set(s.ctx, cdKey, "1", codeResendInterval)
 
 	// 4. debug 模式下输出到服务端日志，方便本地联调（生产模式不输出）
 	if s.debug {
@@ -98,22 +99,18 @@ func (s *Service) SendCode(emailAddr, codeType string) error {
 	return nil
 }
 
-// verifyCode 校验验证码（一次性：校验通过即标记已使用）
+// verifyCode 校验验证码（一次性：校验通过即从 Redis 删除）
 func (s *Service) verifyCode(emailAddr, codeType, code string) error {
-	var vc user.VerificationCode
-	err := s.db.Where("identifier = ? AND type = ? AND used_at IS NULL", emailAddr, codeType).
-		Order("id DESC").First(&vc).Error
+	codeKey := codeKeyPrefix + codeType + ":" + emailAddr
+	hash, err := s.rdb.Get(s.ctx, codeKey).Result()
 	if err != nil {
 		return ErrCodeInvalid
 	}
-	if time.Now().After(vc.ExpiresAt) {
+	if utils.SHA256Hex(code) != hash {
 		return ErrCodeInvalid
 	}
-	if utils.SHA256Hex(code) != vc.CodeHash {
-		return ErrCodeInvalid
-	}
-	now := time.Now()
-	s.db.Model(&vc).Update("used_at", now)
+	// 一次性使用：校验通过立即删除
+	s.rdb.Del(s.ctx, codeKey)
 	return nil
 }
 

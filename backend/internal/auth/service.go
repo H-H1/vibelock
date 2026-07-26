@@ -4,12 +4,14 @@
 package auth
 
 import (
+	"context"
 	"errors"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/redis/go-redis/v9"
 	"github.com/vibelock/vibelock-backend/internal/user"
 	"github.com/vibelock/vibelock-backend/pkg/email"
 	"github.com/vibelock/vibelock-backend/pkg/utils"
@@ -34,6 +36,8 @@ var (
 // Service 认证服务
 type Service struct {
 	db         *gorm.DB
+	rdb        *redis.Client
+	ctx        context.Context
 	jwtSecret  []byte
 	jwtExpireH int
 	// dummyHash 防用户枚举：用户不存在时也执行一次等耗时的 bcrypt 比较
@@ -43,10 +47,12 @@ type Service struct {
 }
 
 // NewService 创建认证服务
-func NewService(db *gorm.DB, jwtSecret string, jwtExpireH int, mailer *email.Sender, debug bool) *Service {
+func NewService(db *gorm.DB, rdb *redis.Client, jwtSecret string, jwtExpireH int, mailer *email.Sender, debug bool) *Service {
 	hash, _ := utils.HashPassword("timing-safe-dummy-password")
 	return &Service{
 		db:         db,
+		rdb:        rdb,
+		ctx:        context.Background(),
 		jwtSecret:  []byte(jwtSecret),
 		jwtExpireH: jwtExpireH,
 		dummyHash:  hash,

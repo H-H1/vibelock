@@ -50,7 +50,7 @@ func main() {
 
 	// 4. 初始化模块
 	mailer := email.NewSender(cfg.Email.Host, cfg.Email.Port, cfg.Email.Address, cfg.Email.AuthCode)
-	authSvc := auth.NewService(gormDB, cfg.JWT.Secret, cfg.JWT.ExpireHours, mailer, cfg.Server.Mode == "debug")
+	authSvc := auth.NewService(gormDB, rdb, cfg.JWT.Secret, cfg.JWT.ExpireHours, mailer, cfg.Server.Mode == "debug")
 	authHandler := auth.NewHandler(authSvc)
 	jwtMiddleware := middleware.JWTAuth(authSvc)
 
