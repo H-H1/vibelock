@@ -1,0 +1,80 @@
+name: Deploy Backend to Server
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'backend/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/deploy-backend.yml'
+
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # ========== 1. 检出代码 ==========
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ========== 2. 设置 Go ==========
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      # ========== 3. 编译 Go 二进制 ==========
+      - name: Build Go binary
+        run: |
+          cd backend
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o vibelock-server ./cmd/server
+          echo "✅ Binary built at backend/vibelock-server"
+          ls -lh vibelock-server
+
+      # ========== 4. 准备服务器目录 ==========
+      - name: Prepare server directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          script: |
+            mkdir -p /vibelock/backend
+
+      # ========== 5. 部署 Go 二进制到服务器 ==========
+      - name: Deploy Go binary
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "backend/vibelock-server"
+          target: "/vibelock/"
+          strip_components: 1
+
+      # ========== 6. 部署 docker-compose.yml ==========
+      - name: Deploy docker-compose
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "docker-compose.yml"
+          target: "/vibelock/"
+
+      # ========== 7. 重启后端容器 ==========
+      - name: Restart backend container
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          script: |
+            cd /vibelock
+            # 确保二进制有执行权限
+            chmod +x backend/vibelock-server
+            docker compose up -d vibeLock-backend
+            echo "✅ Backend deployed at $(date)"
+            docker ps | grep vibelock-backend

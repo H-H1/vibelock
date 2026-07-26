@@ -19,6 +19,10 @@ services:
       - "shared_buffers=128MB"
       - "-c"
       - "dynamic_shared_memory_type=posix"
+      - "-c"
+      - "timezone=Asia/Shanghai"
+      - "-c"
+      - "log_timezone=Asia/Shanghai"
     volumes:
       - ./data/postgres/data:/var/lib/postgresql/data
       - ./dal/data/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -76,9 +80,17 @@ services:
     command: ["nginx", "-g", "pid /tmp/nginx.pid; daemon off;"]
 
   vibeLock-backend:
-    image: vibelock-backend:v1.0.0
+    image: alpine:latest
     container_name: vibeLock-backend
+    command: ["/app/vibelock-server"]
+    working_dir: /app
+    volumes:
+      # Go 二进制由 GitHub Actions 构建并 SCP 到服务器（本地测试需先手动编译）
+      - ./backend/vibelock-server:/app/vibelock-server:ro
+      # 敏感配置文件（config.yaml）由运维手动放置，不入库
+      - ./backend/config:/app/config:ro
     environment:
+      - TZ=Asia/Shanghai
       # 生产模式（Gin release）
       - GIN_MODE=release
       - SERVER_PORT=8090

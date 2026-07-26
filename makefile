@@ -26,6 +26,12 @@ DAL_DIR := dal
 DATA_DIR := data
 
 # Go 相关
+#windows(not makefile): 
+# cd backend
+# $env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="amd64"
+# go build -ldflags="-s -w" -o vibelock-server ./cmd/server
+# cd ..
+# docker compose up -d vibeLock-backend
 BINARY_NAME := vibelock
 BINARY_PATH := $(BACKEND_DIR)/bin/$(BINARY_NAME)
 GO_FILES := $(shell find $(BACKEND_DIR) -name '*.go' -type f 2>/dev/null || echo "")

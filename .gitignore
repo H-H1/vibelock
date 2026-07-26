@@ -144,7 +144,7 @@ data/
 data/*
 !data/.gitkeep
 !data/**/.gitkeep
-.github/workflows/deploy-backend.yml
+# .github/workflows/deploy-backend.yml
 
 # 包含敏感信息的配置文件 (示例)
 backend/config/config.local.yaml
