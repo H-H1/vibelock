@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 · VibeLock</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/shared/assets/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+  body { margin: 0; background: #0a0e14; color: #e6edf3; font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+  .err-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; text-align: center; }
+  .err-card { max-width: 560px; }
+  .err-code { font-family: 'JetBrains Mono', monospace; font-size: clamp(5rem, 18vw, 9rem); font-weight: 700; line-height: 1; letter-spacing: -.04em;
+              background: linear-gradient(135deg, #00ff9d 0%, #00d4ff 50%, #7c4dff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .err-title { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 600; margin: 1rem 0 .5rem; color: #e6edf3; }
+  .err-sub { color: #8b949e; font-size: .95rem; line-height: 1.6; margin: 0 0 2rem; }
+  .err-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.5rem; border-radius: 10px;
+             background: linear-gradient(135deg, #00ff9d, #00d4ff); color: #0a0e14; font-weight: 600;
+             text-decoration: none; transition: transform .2s, box-shadow .2s; }
+  .err-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 255, 157, .25); }
+</style>
+</head>
+<body>
+
+<div class="err-wrap">
+  <div class="err-card">
+    <div class="err-code">404</div>
+    <h1 class="err-title">页面未找到</h1>
+    <p class="err-sub">你访问的页面不存在或已被移动。<br>如果这是误报，请联系我们。</p>
+    <a class="err-btn" href="/">返回首页 →</a>
+  </div>
+</div>
+
+</body>
+</html>

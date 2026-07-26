@@ -70,8 +70,12 @@ jobs:
           key: ${{ secrets.DEPLOY_KEY }}
           script: |
             # 清理 docker 挂载时误建的同名目录（文件类挂载源若不存在，docker 会建成目录）
+            # 1. 当前部署路径：/vibelock/nginx/conf.d/nginx.conf
             if [ -d /vibelock/nginx/conf.d/nginx.conf ]; then rm -rf /vibelock/nginx/conf.d/nginx.conf; fi
-            mkdir -p /vibelock/h5 /vibelock/nginx/conf.d /vibelock/deploy/nginx
+            # 2. 旧版部署路径防御性清理：/vibelock/frontend/nginx/conf.d/nginx.conf
+            if [ -d /vibelock/frontend/nginx/conf.d/nginx.conf ]; then rm -rf /vibelock/frontend/nginx/conf.d/nginx.conf; fi
+            # 3. 创建所需目录
+            mkdir -p /vibelock/h5 /vibelock/website /vibelock/shared /vibelock/nginx/conf.d /vibelock/deploy/nginx
 
       # ========== 6. 部署静态文件到服务器 ==========
       - name: Deploy static files
@@ -83,6 +87,28 @@ jobs:
           source: "frontend/dist/build/h5/*"
           target: "/vibelock/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
+
+      # ========== 6.5 部署官网静态站点到服务器 ==========
+      - name: Deploy website
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "website/*"
+          target: "/vibelock/website/"
+          strip_components: 1      # 剥离 website/ 这 1 层目录，文件直接落在 /vibelock/website/
+
+      # ========== 6.6 部署共享资源到服务器（favicon / 品牌资源）==========
+      - name: Deploy shared assets
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: "shared/*"
+          target: "/vibelock/shared/"
+          strip_components: 1      # 剥离 shared/ 这 1 层目录，文件直接落在 /vibelock/shared/
 
       # ========== 7. 部署 Nginx 配置（前端主配置 + 官网 server 配置） ==========
       - name: Deploy frontend nginx config
