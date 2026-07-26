@@ -3,7 +3,7 @@
     <div>
       <div class="calc-n" v-text="n"></div>
       <div class="calc-n-label">个授权额度</div>
-      <input class="calc-slider" type="range" min="1" max="50" v-model.number="n" />
+      <input class="calc-slider" type="range" min="1" max="50" :value="n" @input="onSliderInput" />
       <div class="calc-marks">
         <span>1</span>
         <span>5</span>
@@ -34,4 +34,8 @@
 import { ref } from 'vue'
 
 const n = ref(20)
+
+function onSliderInput(e) {
+  n.value = parseInt(e.target.value)
+}
 </script>

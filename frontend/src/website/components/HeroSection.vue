@@ -21,7 +21,7 @@
         </div>
         <div class="hero-actions">
           <a href="#beta" class="btn btn-amber btn-lg" @click.prevent="scrollToBeta">加入内测</a>
-          <a href="javascript:void(0)" class="btn btn-ghost btn-lg" @click.prevent="toastBuilding">了解产品 →</a>
+          <a href="/pages/product/index" class="btn btn-ghost btn-lg">了解产品 →</a>
         </div>
         <div class="hero-stats">
           <div class="hero-stat">
@@ -52,9 +52,5 @@ function scrollToBeta() {
   document.getElementById('beta')?.scrollIntoView({ behavior: 'smooth' })
 }
 
-function toastBuilding() {
-  if (typeof uni !== 'undefined' && uni.showToast) {
-    uni.showToast({ title: '页面建设中', icon: 'none' })
-  }
-}
+
 </script>

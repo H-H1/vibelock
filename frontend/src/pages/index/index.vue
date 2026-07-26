@@ -110,10 +110,10 @@ import { useCountUp } from '@/website/composables/useCountUp'
 import { useCursorGlow } from '@/website/composables/useCursorGlow'
 import { useFunnelAndVsBars } from '@/website/composables/useFunnelAndVsBars'
 
-useScrollReveal()
-useCountUp()
+const scrollReveal = useScrollReveal()
+const countUp = useCountUp()
+const funnelAndVsBars = useFunnelAndVsBars()
 useCursorGlow()
-useFunnelAndVsBars()
 
 // 官网首页隐藏底部 tabBar，避免遮挡长页面内容；离开时恢复
 onShow(() => {
@@ -124,6 +124,10 @@ onShow(() => {
   if (typeof document !== 'undefined') {
     document.title = 'VibeLock · AI 开发者的商业化操作系统'
   }
+  // uni-app tab 页面切换时重新初始化动画
+  scrollReveal.init()
+  countUp.init()
+  funnelAndVsBars.init()
 })
 
 onHide(() => {
@@ -141,7 +145,6 @@ onHide(() => {
   color: var(--text-0);
   font-family: var(--font-sans);
   position: relative;
-  z-index: 0;
   overflow-x: hidden;
 }
 

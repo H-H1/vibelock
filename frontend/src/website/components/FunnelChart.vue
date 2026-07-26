@@ -1,23 +1,30 @@
 <template>
   <div class="funnel-wrap">
     <div class="reveal">
-      <svg class="funnel-svg funnel" viewBox="0 0 460 340" role="img" aria-label="三层漏斗：入口层、服务层、资本层">
-        <line class="funnel-flow" x1="230" y1="114" x2="230" y2="126" stroke="#00ff88" stroke-width="2"/>
-        <line class="funnel-flow" x1="230" y1="224" x2="230" y2="236" stroke="#00b4ff" stroke-width="2"/>
+      <svg class="funnel-svg funnel" viewBox="0 0 600 450" role="img" aria-label="三层漏斗：入口层、服务层、资本层">
+        <!-- 层间流动虚线 -->
+        <line class="funnel-flow" x1="300" y1="145" x2="300" y2="165" stroke="#00ff88" stroke-width="2.5" stroke-dasharray="4,4"/>
+        <line class="funnel-flow" x1="300" y1="295" x2="300" y2="315" stroke="#00b4ff" stroke-width="2.5" stroke-dasharray="4,4"/>
+        
+        <!-- 入口层 -->
         <g class="funnel-layer funnel-layer-1">
-          <polygon points="20,20 440,20 380,110 80,110" fill="rgba(0,255,136,0.1)" stroke="#00ff88" stroke-width="1.5"/>
-          <text x="230" y="58" text-anchor="middle" fill="#00ff88" font-size="17" font-weight="700" font-family="'Space Grotesk','PingFang SC',sans-serif">入口层</text>
-          <text x="230" y="82" text-anchor="middle" fill="#b6c1d4" font-size="12.5" font-family="'PingFang SC',sans-serif">加密授权 + 软件商城 · 获客沉淀</text>
+          <polygon points="40,30 560,30 480,140 120,140" fill="rgba(0,255,136,0.12)" stroke="#00ff88" stroke-width="2.5"/>
+          <text x="300" y="75" text-anchor="middle" fill="#00ff88" font-size="24" font-weight="700" font-family="'Space Grotesk','PingFang SC',sans-serif">入口层</text>
+          <text x="300" y="105" text-anchor="middle" fill="#cdd5e4" font-size="16" font-family="'PingFang SC',sans-serif">加密授权 + 软件商城 · 获客沉淀</text>
         </g>
+        
+        <!-- 服务层 -->
         <g class="funnel-layer funnel-layer-2">
-          <polygon points="100,130 360,130 320,220 140,220" fill="rgba(0,180,255,0.1)" stroke="#00b4ff" stroke-width="1.5"/>
-          <text x="230" y="168" text-anchor="middle" fill="#00b4ff" font-size="17" font-weight="700" font-family="'Space Grotesk','PingFang SC',sans-serif">服务层</text>
-          <text x="230" y="192" text-anchor="middle" fill="#b6c1d4" font-size="12.5" font-family="'PingFang SC',sans-serif">商业化服务 · 深度绑定</text>
+          <polygon points="150,170 450,170 390,290 210,290" fill="rgba(0,180,255,0.12)" stroke="#00b4ff" stroke-width="2.5"/>
+          <text x="300" y="220" text-anchor="middle" fill="#00b4ff" font-size="24" font-weight="700" font-family="'Space Grotesk','PingFang SC',sans-serif">服务层</text>
+          <text x="300" y="250" text-anchor="middle" fill="#cdd5e4" font-size="16" font-family="'PingFang SC',sans-serif">商业化服务 · 深度绑定</text>
         </g>
+        
+        <!-- 资本层 -->
         <g class="funnel-layer funnel-layer-3">
-          <polygon points="160,240 300,240 272,320 188,320" fill="rgba(255,189,46,0.1)" stroke="#ffbd2e" stroke-width="1.5"/>
-          <text x="230" y="275" text-anchor="middle" fill="#ffbd2e" font-size="15" font-weight="700" font-family="'Space Grotesk','PingFang SC',sans-serif">资本层</text>
-          <text x="230" y="297" text-anchor="middle" fill="#b6c1d4" font-size="11" font-family="'PingFang SC',sans-serif">投融资 · 天花板变现</text>
+          <polygon points="230,320 370,320 340,410 260,410" fill="rgba(255,189,46,0.12)" stroke="#ffbd2e" stroke-width="2.5"/>
+          <text x="300" y="360" text-anchor="middle" fill="#ffbd2e" font-size="22" font-weight="700" font-family="'Space Grotesk','PingFang SC',sans-serif">资本层</text>
+          <text x="300" y="385" text-anchor="middle" fill="#cdd5e4" font-size="15" font-family="'PingFang SC',sans-serif">投融资 · 天花板变现</text>
         </g>
       </svg>
     </div>
@@ -47,5 +54,8 @@
   </div>
 </template>
 
-<script setup>
-</script>
+<style scoped>
+.funnel-svg {
+  max-width: 600px;
+}
+</style>

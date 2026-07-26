@@ -20,3 +20,51 @@
 
 <script setup>
 </script>
+
+<style scoped>
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+}
+
+.road-item {
+  position: relative;
+}
+
+.road-item .phase {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.road-item.r1 .phase {
+  color: var(--accent);
+}
+
+.road-item.r2 .phase {
+  color: var(--blue);
+}
+
+.road-item.r3 .phase {
+  color: var(--amber);
+}
+
+.road-item h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.road-item p {
+  font-size: 0.92rem;
+  color: var(--text-1);
+}
+
+@media (max-width: 768px) {
+  .roadmap {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

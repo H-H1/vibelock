@@ -25,15 +25,19 @@ import { useCountUp } from '@/website/composables/useCountUp'
 import { useCursorGlow } from '@/website/composables/useCursorGlow'
 import { useFunnelAndVsBars } from '@/website/composables/useFunnelAndVsBars'
 
-useScrollReveal()
-useCountUp()
+const scrollReveal = useScrollReveal()
+const countUp = useCountUp()
+const funnelAndVsBars = useFunnelAndVsBars()
 useCursorGlow()
-useFunnelAndVsBars()
 
 onShow(() => {
   if (typeof uni !== 'undefined' && uni.hideTabBar) {
     uni.hideTabBar({ animation: false })
   }
+  // uni-app tab 页面切换时重新初始化动画
+  scrollReveal.init()
+  countUp.init()
+  funnelAndVsBars.init()
 })
 
 onHide(() => {
