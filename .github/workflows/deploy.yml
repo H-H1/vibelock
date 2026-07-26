@@ -7,8 +7,6 @@ on:
     paths:
       - 'frontend/**'
       - 'backend/**'
-      - 'website/**'
-      - 'shared/**'
       - 'deploy/**'
       - 'docker-compose.yml'
       - '.github/**'      
@@ -45,12 +43,21 @@ jobs:
           cd ..
 
       # ========== 5. 构建前端 ==========
-      - name: Build frontend
+      - name: Build frontend (H5)
         run: |
           cd frontend
           npm run build:h5         # 根据你的实际构建命令调整
-          echo "✅ Frontend build completed"
+          echo "✅ Frontend H5 build completed"
           ls -la dist/build/h5/    # 查看构建产物
+          cd ..
+
+      # ========== 5.5 构建官网（Vue 3 SPA） ==========
+      - name: Build website (Vue 3 SPA)
+        run: |
+          cd frontend
+          npm run build:website
+          echo "✅ Website build completed"
+          ls -la dist/website/     # 查看构建产物
           cd ..
 
       # ========== 5.5 定位构建产物（调试用） ==========
@@ -77,8 +84,8 @@ jobs:
             # 3. 创建所需目录
             mkdir -p /vibelock/h5 /vibelock/website /vibelock/shared /vibelock/nginx/conf.d /vibelock/deploy/nginx
 
-      # ========== 6. 部署静态文件到服务器 ==========
-      - name: Deploy static files
+      # ========== 6. 部署 H5 静态文件到服务器 ==========
+      - name: Deploy H5 static files
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -87,28 +94,6 @@ jobs:
           source: "frontend/dist/build/h5/*"
           target: "/vibelock/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
-
-      # ========== 6.5 部署官网静态站点到服务器 ==========
-      - name: Deploy website
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          key: ${{ secrets.DEPLOY_KEY }}
-          source: "website/*"
-          target: "/vibelock/website/"
-          strip_components: 1      # 剥离 website/ 这 1 层目录，文件直接落在 /vibelock/website/
-
-      # ========== 6.6 部署共享资源到服务器（favicon / 品牌资源）==========
-      - name: Deploy shared assets
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          key: ${{ secrets.DEPLOY_KEY }}
-          source: "shared/*"
-          target: "/vibelock/shared/"
-          strip_components: 1      # 剥离 shared/ 这 1 层目录，文件直接落在 /vibelock/shared/
 
       # ========== 7. 部署 Nginx 配置（前端主配置 + 官网 server 配置） ==========
       - name: Deploy frontend nginx config
