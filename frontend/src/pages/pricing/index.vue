@@ -6,6 +6,8 @@
 
     <PricingView />
 
+    <BetaSection />
+
     <Footer />
   </view>
 </template>
@@ -19,6 +21,7 @@ import OrbBackground from '@/website/components/OrbBackground.vue'
 import Navbar from '@/website/components/Navbar.vue'
 import Footer from '@/website/components/Footer.vue'
 import PricingView from '@/website/views/Pricing.vue'
+import BetaSection from '@/website/components/BetaSection.vue'
 
 import { useScrollReveal } from '@/website/composables/useScrollReveal'
 import { useCountUp } from '@/website/composables/useCountUp'

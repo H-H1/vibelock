@@ -76,20 +76,7 @@
     />
 
     <!-- 内测通道 -->
-    <view id="beta">
-      <section class="section cta-section">
-        <view class="container">
-          <view class="cta-box reveal">
-            <h2 class="cta-title"><span class="green">内测通道</span></h2>
-            <p class="cta-desc">内测资格通过飞书内测群发放。扫码加入，首批种子用户可获 1V1 加密指导。</p>
-            <view class="beta-qr reveal">
-              <img :src="qrcodeImg" alt="VibeLock 飞书内测群二维码">
-              <view class="beta-qr-caption">扫码加入飞书内测群</view>
-            </view>
-          </view>
-        </view>
-      </section>
-    </view>
+    <BetaSection />
 
     <!-- Footer -->
     <Footer />
@@ -100,9 +87,6 @@
 import { onShow, onHide } from '@dcloudio/uni-app'
 // 官网设计系统样式（全局，含 :root 变量、container、btn、section 等）
 import '@/website/assets/style.css'
-
-// 内测二维码图片
-import qrcodeImg from '@/website/assets/vibelock-beta-qrcode.png'
 
 // 全局背景特效与导航/页脚
 import BinaryRain from '@/website/components/BinaryRain.vue'
@@ -118,6 +102,7 @@ import FunnelChart from '@/website/components/FunnelChart.vue'
 import DataBoard from '@/website/components/DataBoard.vue'
 import ScenarioCards from '@/website/components/ScenarioCards.vue'
 import CTASection from '@/website/components/CTASection.vue'
+import BetaSection from '@/website/components/BetaSection.vue'
 
 // 交互 composables
 import { useScrollReveal } from '@/website/composables/useScrollReveal'
