@@ -29,32 +29,22 @@ jobs:
       - name: Build Go binary
         run: |
           cd backend
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o vibelock-server ./cmd/server
-          echo "✅ Binary built at backend/vibelock-server"
-          ls -lh vibelock-server
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o cmd/server/vibelock-server ./cmd/server
+          echo "✅ Binary built at backend/cmd/server/vibelock-server"
+          ls -lh cmd/server/vibelock-server
 
-      # ========== 4. 准备服务器目录 ==========
-      - name: Prepare server directory
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          key: ${{ secrets.DEPLOY_KEY }}
-          script: |
-            mkdir -p /vibelock/backend
-
-      # ========== 5. 部署 Go 二进制到服务器 ==========
+      # ========== 4. 部署 Go 二进制到服务器 ==========
       - name: Deploy Go binary
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "backend/*"
-          target: "/vibelock/"
-          strip_components: 1
+          source: "backend/cmd/server/vibelock-server"
+          target: "/vibelock/backend/cmd/server/"
+          strip_components: 3
 
-      # ========== 6. 部署 docker-compose.yml ==========
+      # ========== 5. 部署 docker-compose.yml ==========
       - name: Deploy docker-compose
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -64,7 +54,7 @@ jobs:
           source: "docker-compose.yml"
           target: "/vibelock/"
 
-      # ========== 7. 重启后端容器 ==========
+      # ========== 6. 重启后端容器 ==========
       - name: Restart backend container
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -74,7 +64,7 @@ jobs:
           script: |
             cd /vibelock
             # 确保二进制有执行权限
-            chmod +x backend/vibelock-server
+            chmod +x backend/cmd/server/vibelock-server
             docker compose up -d vibeLock-backend
             echo "✅ Backend deployed at $(date)"
             docker ps | grep vibelock-backend

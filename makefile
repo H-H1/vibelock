@@ -27,9 +27,8 @@ DATA_DIR := data
 
 # Go 相关
 #windows(not makefile): 
-# cd backend
-# $env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="amd64"
-# go build -ldflags="-s -w" -o vibelock-server ./cmd/server
+# cd backend; $env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="amd64"; go build -ldflags="-s -w" -o cmd/server/vibelock-server ./cmd/server
+# go build -ldflags="-s -w" -o cmd/server/vibelock-server ./cmd/server
 # cd ..
 # docker compose up -d vibeLock-backend
 BINARY_NAME := vibelock

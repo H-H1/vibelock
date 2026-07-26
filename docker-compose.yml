@@ -85,8 +85,8 @@ services:
     command: ["/app/vibelock-server"]
     working_dir: /app
     volumes:
-      # Go 二进制由 GitHub Actions 构建并 SCP 到服务器（本地测试需先手动编译）
-      - ./backend/vibelock-server:/app/vibelock-server:ro
+      # 挂载 bin + 配置文件（GitHub Actions 编译产出生到 backend/cmd/server/）
+      - ./backend/cmd/server:/app
       # 敏感配置文件（config.yaml）由运维手动放置，不入库
       - ./backend/config:/app/config:ro
     environment:
