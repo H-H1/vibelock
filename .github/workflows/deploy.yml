@@ -102,8 +102,8 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "frontend/nginx/conf.d/nginx.conf"
-          target: "/vibelock/nginx/conf.d/"
+          source: "frontend/nginx/conf.d/*"
+          target: "/vibelock/frontend/nginx/conf.d/"
           strip_components: 3      # 剥离 frontend/nginx/conf.d/，文件落在 /vibelock/nginx/conf.d/nginx.conf
 
 
