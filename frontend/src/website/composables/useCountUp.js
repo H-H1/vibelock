@@ -1,9 +1,7 @@
-import { onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, onUnmounted } from 'vue'
 
 export function useCountUp() {
   let observer = null
-  const route = useRoute()
 
   function formatNum(v, targetVal) {
     if (targetVal % 1 !== 0) return v.toFixed(1)
@@ -43,11 +41,6 @@ export function useCountUp() {
 
   onMounted(() => {
     initCounters()
-  })
-
-  watch(() => route.path, async () => {
-    await nextTick()
-    setTimeout(() => initCounters(), 100)
   })
 
   onUnmounted(() => {

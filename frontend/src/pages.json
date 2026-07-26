@@ -5,7 +5,19 @@
   "pages": [
     {
       "path": "pages/index/index",
-      "style": { "navigationBarTitleText": "VibeLock" }
+      "style": { "navigationBarTitleText": "VibeLock", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/product/index",
+      "style": { "navigationBarTitleText": "产品 · VibeLock", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/pricing/index",
+      "style": { "navigationBarTitleText": "定价 · VibeLock", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/about/index",
+      "style": { "navigationBarTitleText": "关于 · VibeLock", "navigationStyle": "custom" }
     },
     {
       "path": "pages/marketplace/index",

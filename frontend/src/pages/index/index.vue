@@ -1,158 +1,176 @@
 <template>
-  <view class="page">
-    <!-- Hero 区 -->
-    <view class="hero">
-      <text class="hero-badge">软件版权保护平台</text>
-      <text class="hero-title">用代码守护<text class="accent">创意</text>的价值</text>
-      <text class="hero-subtitle">VibeLock 为独立开发者提供授权管理、代码混淆与分发变现的一站式解决方案</text>
-      <view class="hero-actions">
-        <button v-if="!authStore.isLoggedIn" class="btn-primary" @tap="goLogin">免费开始</button>
-        <button class="btn-ghost" @tap="goMarketplace">逛逛商城</button>
+  <view class="website-page">
+    <!-- 背景特效层 -->
+    <BinaryRain />
+    <OrbBackground />
+
+    <!-- 导航栏 -->
+    <Navbar />
+
+    <!-- Hero -->
+    <HeroSection />
+
+    <!-- 痛点区 -->
+    <section class="section">
+      <view class="container">
+        <view class="section-header reveal">
+          <span class="section-eyebrow">// 核心痛点</span>
+          <h2 class="section-title">AI 开发者做出产品后，<br><strong>变现</strong>成了最后一公里难题</h2>
+          <p class="section-desc">市面上现有加密授权方案全部面向企业客户，价格高、门槛高、操作复杂——没有人在服务“AI 做出的个人小工具”。</p>
+        </view>
+        <PainCards />
       </view>
+    </section>
+
+    <!-- 核心能力 -->
+    <section class="section section-alt" id="caps">
+      <view class="container">
+        <view class="section-header reveal">
+          <span class="section-eyebrow">// 核心能力</span>
+          <h2 class="section-title">不只是加密，<br>是<strong>商业化</strong>的完整链路</h2>
+          <p class="section-desc">混淆打包是入口，授权绑定是控制，商城分发是变现——三段链路缺一不可。</p>
+        </view>
+        <CapabilityCards />
+      </view>
+    </section>
+
+    <!-- 三层漏斗 -->
+    <section class="section" id="funnel">
+      <view class="container">
+        <view class="section-header reveal">
+          <span class="section-eyebrow">// 整体架构</span>
+          <h2 class="section-title">三层漏斗：<br>从工具到服务到资本的<strong>价值放大器</strong></h2>
+        </view>
+        <FunnelChart />
+      </view>
+    </section>
+
+    <!-- 数据看板 -->
+    <section class="section section-alt">
+      <view class="container">
+        <view class="section-header center reveal">
+          <span class="section-eyebrow blue">// 平台实时看板</span>
+          <h2 class="section-title">每一行代码，都在变成<strong>真金白银</strong></h2>
+        </view>
+        <DataBoard />
+      </view>
+    </section>
+
+    <!-- 典型场景 -->
+    <section class="section">
+      <view class="container">
+        <view class="section-header reveal">
+          <span class="section-eyebrow">// 典型场景</span>
+          <h2 class="section-title">只要你想<strong>用代码赚钱</strong>，<br>这套方案都能用</h2>
+        </view>
+        <ScenarioCards />
+      </view>
+    </section>
+
+    <!-- CTA -->
+    <CTASection
+      title="几次对话，让你的 AI 工具<br><span class='green'>自己会赚钱</span>"
+      description="一次性 ¥99 解锁商家身份，赠送安装包制作 Skill + 5 年授权额度。后续按需购买额度，¥20/年。"
+      primary-text="加入内测"
+      secondary-text="查看定价 →"
+    />
+
+    <!-- 内测通道 -->
+    <view id="beta">
+      <section class="section cta-section">
+        <view class="container">
+          <view class="cta-box reveal">
+            <h2 class="cta-title"><span class="green">内测通道</span></h2>
+            <p class="cta-desc">内测资格通过飞书内测群发放。扫码加入，首批种子用户可获 1V1 加密指导。</p>
+            <view class="beta-qr reveal">
+              <img :src="qrcodeImg" alt="VibeLock 飞书内测群二维码">
+              <view class="beta-qr-caption">扫码加入飞书内测群</view>
+            </view>
+          </view>
+        </view>
+      </section>
     </view>
 
-    <!-- 特性卡片 -->
-    <view class="features">
-      <view v-for="f in features" :key="f.title" class="feature-card">
-        <text class="feature-icon">{{ f.icon }}</text>
-        <text class="feature-title">{{ f.title }}</text>
-        <text class="feature-desc">{{ f.desc }}</text>
-      </view>
-    </view>
+    <!-- Footer -->
+    <Footer />
   </view>
 </template>
 
 <script setup>
-import { useAuthStore } from '@/store/auth'
+import { onShow, onHide } from '@dcloudio/uni-app'
+// 官网设计系统样式（全局，含 :root 变量、container、btn、section 等）
+import '@/website/assets/style.css'
 
-const authStore = useAuthStore()
+// 内测二维码图片
+import qrcodeImg from '@/website/assets/vibelock-beta-qrcode.png'
 
-const features = [
-  { icon: '🔐', title: '授权管理', desc: '设备绑定、到期提醒、续费核销全生命周期管理' },
-  { icon: '🛡️', title: '代码混淆', desc: '一键加固你的软件，抵御逆向与破解' },
-  { icon: '🛒', title: '开发者商城', desc: '上架你的软件，直达用户，平台担保交易' },
-  { icon: '📚', title: '课程中心', desc: '从零学习软件商业化与版权保护实战' }
-]
+// 全局背景特效与导航/页脚
+import BinaryRain from '@/website/components/BinaryRain.vue'
+import OrbBackground from '@/website/components/OrbBackground.vue'
+import Navbar from '@/website/components/Navbar.vue'
+import Footer from '@/website/components/Footer.vue'
 
-function goLogin() {
-  uni.navigateTo({ url: '/pages/auth/login' })
-}
+// 首页各 section 组件
+import HeroSection from '@/website/components/HeroSection.vue'
+import PainCards from '@/website/components/PainCards.vue'
+import CapabilityCards from '@/website/components/CapabilityCards.vue'
+import FunnelChart from '@/website/components/FunnelChart.vue'
+import DataBoard from '@/website/components/DataBoard.vue'
+import ScenarioCards from '@/website/components/ScenarioCards.vue'
+import CTASection from '@/website/components/CTASection.vue'
 
-function goMarketplace() {
-  uni.switchTab({ url: '/pages/marketplace/index' })
-}
+// 交互 composables
+import { useScrollReveal } from '@/website/composables/useScrollReveal'
+import { useCountUp } from '@/website/composables/useCountUp'
+import { useCursorGlow } from '@/website/composables/useCursorGlow'
+import { useFunnelAndVsBars } from '@/website/composables/useFunnelAndVsBars'
+
+useScrollReveal()
+useCountUp()
+useCursorGlow()
+useFunnelAndVsBars()
+
+// 官网首页隐藏底部 tabBar，避免遮挡长页面内容；离开时恢复
+onShow(() => {
+  if (typeof uni !== 'undefined' && uni.hideTabBar) {
+    uni.hideTabBar({ animation: false })
+  }
+  // 覆盖 uni-app 默认标题，使用官网 SEO 标题
+  if (typeof document !== 'undefined') {
+    document.title = 'VibeLock · AI 开发者的商业化操作系统'
+  }
+})
+
+onHide(() => {
+  if (typeof uni !== 'undefined' && uni.showTabBar) {
+    uni.showTabBar({ animation: false })
+  }
+})
 </script>
 
-<style scoped>
-.page {
+<style>
+/* 官网页面根容器：确保深色背景与字体覆盖整页 */
+.website-page {
   min-height: 100vh;
   background: var(--bg-0);
-  padding: 48rpx 32rpx;
-}
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 64rpx 0;
-}
-
-.hero-badge {
-  font-size: 22rpx;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1rpx solid var(--accent);
-  border-radius: 999rpx;
-  padding: 8rpx 28rpx;
-  margin-bottom: 40rpx;
-}
-
-.hero-title {
-  font-size: 64rpx;
-  font-weight: 700;
   color: var(--text-0);
-  line-height: 1.3;
-  margin-bottom: 24rpx;
+  font-family: var(--font-sans);
+  position: relative;
+  z-index: 0;
+  overflow-x: hidden;
 }
 
-.accent {
+/* 覆盖 uni-app page 默认背景，让官网深色背景生效 */
+page,
+uni-page-body {
+  background: var(--bg-0) !important;
+}
+
+/* Navbar “首页”激活态（原 style.css 用 router-link-active，uni-app 无 router-link） */
+.nav-links a.active {
   color: var(--accent);
 }
-
-.hero-subtitle {
-  font-size: 28rpx;
-  color: var(--text-1);
-  line-height: 1.6;
-  margin-bottom: 56rpx;
-  max-width: 600rpx;
-}
-
-.hero-actions {
-  display: flex;
-  gap: 24rpx;
-}
-
-.btn-primary {
-  height: 88rpx;
-  line-height: 88rpx;
-  padding: 0 56rpx;
-  background: var(--accent);
-  border-radius: 16rpx;
-  color: #050810;
-  font-size: 28rpx;
-  font-weight: 600;
-}
-
-.btn-primary::after {
-  border: none;
-}
-
-.btn-ghost {
-  height: 88rpx;
-  line-height: 88rpx;
-  padding: 0 56rpx;
-  background: transparent;
-  border: 1rpx solid var(--border);
-  border-radius: 16rpx;
-  color: var(--text-0);
-  font-size: 28rpx;
-}
-
-.btn-ghost::after {
-  border: none;
-}
-
-.features {
-  display: flex;
-  flex-direction: column;
-  gap: 24rpx;
-}
-
-.feature-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-1);
-  border: 1rpx solid var(--border);
-  border-radius: 24rpx;
-  padding: 40rpx 32rpx;
-}
-
-.feature-icon {
-  font-size: 48rpx;
-  margin-bottom: 20rpx;
-}
-
-.feature-title {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: var(--text-0);
-  margin-bottom: 12rpx;
-}
-
-.feature-desc {
-  font-size: 26rpx;
-  color: var(--text-1);
-  line-height: 1.6;
+.nav-links a.active::after {
+  transform: scaleX(1);
 }
 </style>

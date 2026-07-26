@@ -51,16 +51,7 @@ jobs:
           ls -la dist/build/h5/    # 查看构建产物
           cd ..
 
-      # ========== 5.5 构建官网（Vue 3 SPA） ==========
-      - name: Build website (Vue 3 SPA)
-        run: |
-          cd frontend
-          npm run build:website
-          echo "✅ Website build completed"
-          ls -la dist/website/     # 查看构建产物
-          cd ..
-
-      # ========== 5.5 定位构建产物（调试用） ==========
+      # ========== 定位构建产物（调试用） ==========
       - name: Locate build output
         run: |
           pwd
@@ -92,7 +83,7 @@ jobs:
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
           source: "frontend/dist/build/h5/*"
-          target: "/vibelock/h5/"
+          target: "/vibelock/frontend/dist/build/h5/"
           strip_components: 4      # 剥离 frontend/dist/build/h5/ 这 4 层目录，文件直接落在 /vibelock/h5/
 
       # ========== 7. 部署 Nginx 配置（前端主配置 + 官网 server 配置） ==========

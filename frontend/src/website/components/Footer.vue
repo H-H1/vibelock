@@ -3,19 +3,19 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <router-link class="nav-logo" to="/">
+          <a class="nav-logo" href="javascript:void(0)" @click.prevent="goTop">
             <span class="logo-icon">V</span>
             <span>Vibe<span class="accent">Lock</span></span>
-          </router-link>
+          </a>
           <p>面向 Vibe Coding 时代的 AI 开发者商业化一站式平台。加密是钩子，授权是锁定，服务是纵深，资本是天花板。</p>
         </div>
         <div class="footer-col">
           <h4>产品</h4>
           <ul>
-            <li><router-link to="/">首页</router-link></li>
-            <li><router-link to="/product">产品</router-link></li>
-            <li><router-link to="/pricing">定价</router-link></li>
-            <li><router-link to="/about">关于</router-link></li>
+            <li><a href="javascript:void(0)" @click.prevent="goTop">首页</a></li>
+            <li><a href="javascript:void(0)" @click.prevent="toastBuilding">产品</a></li>
+            <li><a href="javascript:void(0)" @click.prevent="toastBuilding">定价</a></li>
+            <li><a href="javascript:void(0)" @click.prevent="toastBuilding">关于</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -29,7 +29,7 @@
         <div class="footer-col">
           <h4>开始</h4>
           <ul>
-            <li><router-link to="/about#beta">加入内测</router-link></li>
+            <li><a href="#beta" @click.prevent="scrollToBeta">加入内测</a></li>
             <li><span>VibeLock Skill<span class="soon">// 审核中</span></span></li>
           </ul>
         </div>
@@ -41,3 +41,27 @@
     </div>
   </footer>
 </template>
+
+<script setup>
+function goTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function scrollToBeta() {
+  document.getElementById('beta')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function goLogin() {
+  if (typeof uni !== 'undefined' && uni.navigateTo) {
+    uni.navigateTo({ url: '/pages/auth/login' })
+  } else {
+    window.location.href = '/pages/auth/login'
+  }
+}
+
+function toastBuilding() {
+  if (typeof uni !== 'undefined' && uni.showToast) {
+    uni.showToast({ title: '页面建设中', icon: 'none' })
+  }
+}
+</script>

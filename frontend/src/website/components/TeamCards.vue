@@ -10,7 +10,7 @@
       <div class="team-avatar">黄</div>
       <div class="team-name">黄延中</div>
       <div class="team-role">联合创始人 · 全栈开发 + 部署</div>
-      <p class="team-bio">前字节后端开发工程师，全栈（Go/Rust/Vue），Vibe Coding 1.5 年。负责平台后端、商城与商家后台、云端部署。</p>
+      <p class="team-bio">前大厂后端开发工程师，全栈（Go/Rust/Vue），Vibe Coding 1.5 年。负责平台后端、商城与商家后台、云端部署。</p>
     </div>
   </div>
 </template>

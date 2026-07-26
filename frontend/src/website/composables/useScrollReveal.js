@@ -1,9 +1,7 @@
-import { onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, onUnmounted } from 'vue'
 
 export function useScrollReveal() {
   let observer = null
-  const route = useRoute()
 
   function initObserver() {
     if (observer) observer.disconnect()
@@ -25,13 +23,7 @@ export function useScrollReveal() {
 
   onMounted(() => {
     initObserver()
-    // 延迟观察，确保 router-view 子组件已渲染
-    setTimeout(() => observeElements(), 100)
-  })
-
-  // 路由切换时重新观察新页面的元素
-  watch(() => route.path, async () => {
-    await nextTick()
+    // 延迟观察，确保子组件已渲染
     setTimeout(() => observeElements(), 100)
   })
 

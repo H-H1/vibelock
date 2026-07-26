@@ -27,7 +27,7 @@
             </view>
           </view>
           <!-- 后缀下拉列表 -->
-          <view v-if="showSuffixList && filteredSuffixes.length" class="suffix-list">
+          <view v-if="showSuffixList && (filteredSuffixes.length || showCustomInput)" class="suffix-list">
             <view
               v-for="s in filteredSuffixes"
               :key="s"
@@ -36,6 +36,23 @@
             >
               <text class="suffix-item-text">{{ form.emailPrefix || 'example' }}{{ s }}</text>
             </view>
+            <!-- 手动输入自定义后缀 -->
+            <view class="suffix-item suffix-custom" @tap="startCustomInput">
+              <text class="suffix-item-text" style="color: var(--accent)">✏️ 手动输入</text>
+            </view>
+          </view>
+          <!-- 自定义后缀输入框 -->
+          <view v-if="showCustomInput" class="custom-suffix-row">
+            <text class="custom-at">@</text>
+            <input
+              v-model.trim="customDomain"
+              class="input custom-domain-input"
+              type="text"
+              placeholder="example.com"
+              placeholder-class="placeholder"
+              @confirm="confirmCustomSuffix"
+            />
+            <button class="custom-confirm-btn" @tap="confirmCustomSuffix">确认</button>
           </view>
         </view>
 
@@ -113,6 +130,8 @@ const errorMsg = ref('')
 const successMsg = ref('')
 const redirect = ref('')
 const showSuffixList = ref(false)
+const showCustomInput = ref(false)
+const customDomain = ref('')
 let timer = null
 
 // 完整邮箱地址
@@ -142,6 +161,29 @@ function pickSuffix(s) {
   const atIndex = form.emailPrefix.indexOf('@')
   if (atIndex !== -1) form.emailPrefix = form.emailPrefix.slice(0, atIndex)
   form.suffix = s
+  showSuffixList.value = false
+}
+
+function startCustomInput() {
+  showCustomInput.value = true
+  customDomain.value = ''
+  // 保留列表不收起，方便用户看清当前在做什么
+}
+
+function confirmCustomSuffix() {
+  if (!customDomain.value) {
+    if (typeof uni !== 'undefined' && uni.showToast) {
+      uni.showToast({ title: '请输入域名', icon: 'none' })
+    }
+    return
+  }
+  const domain = customDomain.value.startsWith('.')
+    ? customDomain.value
+    : '.' + customDomain.value
+  // 提取 @ 之后的主域名部分（用户可能输入完整域名如 qq.com）
+  const suffix = '@' + domain.replace(/^\./, '')
+  form.suffix = suffix
+  showCustomInput.value = false
   showSuffixList.value = false
 }
 
@@ -337,6 +379,41 @@ function goHome() {
 
 .suffix-item:active {
   background: var(--accent-soft);
+}
+
+/* 手动输入自定义后缀 */
+.custom-suffix-row {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.custom-at {
+  flex-shrink: 0;
+  color: var(--text-1);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.custom-domain-input {
+  flex: 1;
+}
+
+.custom-confirm-btn {
+  flex-shrink: 0;
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0 28rpx;
+  background: var(--accent);
+  border-radius: 16rpx;
+  color: #050810;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.custom-confirm-btn::after {
+  border: none;
 }
 
 .suffix-item-text {

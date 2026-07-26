@@ -1,10 +1,8 @@
-import { onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, onUnmounted } from 'vue'
 
 export function useFunnelAndVsBars() {
   let funnelObserver = null
   let vsObserver = null
-  const route = useRoute()
 
   function initFunnel() {
     if (funnelObserver) funnelObserver.disconnect()
@@ -37,14 +35,6 @@ export function useFunnelAndVsBars() {
   }
 
   onMounted(() => {
-    setTimeout(() => {
-      initFunnel()
-      initVsBars()
-    }, 100)
-  })
-
-  watch(() => route.path, async () => {
-    await nextTick()
     setTimeout(() => {
       initFunnel()
       initVsBars()

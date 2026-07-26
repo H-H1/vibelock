@@ -61,6 +61,7 @@
 import TeamCards from '../components/TeamCards.vue'
 import Roadmap from '../components/Roadmap.vue'
 import VisionBox from '../components/VisionBox.vue'
+import qrcodeImg from '@/website/assets/vibelock-beta-qrcode.png'
 
-const qrImgSrc = '/shared/assets/images/vibelock-beta-qrcode.png'
+const qrImgSrc = qrcodeImg
 </script>

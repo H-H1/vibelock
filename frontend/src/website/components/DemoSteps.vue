@@ -112,13 +112,17 @@
         <br>
         <div class="ok">→ 后续续费、设备迁移、停用均可在平台后台一键管理</div>
       </div>
-      <router-link class="btn btn-primary" to="/about#beta">完成，进入商城 →</router-link>
+      <a href="#beta" class="btn btn-primary" @click.prevent="scrollToBeta">完成，进入商城 →</a>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, watch } from 'vue'
+
+function scrollToBeta() {
+  document.getElementById('beta')?.scrollIntoView({ behavior: 'smooth' })
+}
 
 const activeStep = ref(0)
 const demoRan = ref(false)

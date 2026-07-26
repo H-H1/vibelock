@@ -9,7 +9,7 @@
     "enable": false
   },
   "h5": {
-    "title": "VibeLock",
+    "title": "VibeLock · AI 开发者的商业化操作系统",
     "router": {
       "mode": "history",
       "base": "/"
