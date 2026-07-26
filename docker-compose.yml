@@ -76,7 +76,7 @@ services:
       # 挂载共享资源目录（favicon / 品牌资源等）
       - ./shared:/usr/share/nginx/html/shared:ro
       # 该文件是完整主配置（含 events/http），必须挂载为 nginx.conf 主配置
-      - ./frontend/nginx/conf.d/:/etc/nginx/conf.d/
+      - ./frontend/nginx/conf.d/nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
       - "80:80"
     networks:
