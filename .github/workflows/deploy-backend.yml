@@ -50,7 +50,7 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           key: ${{ secrets.DEPLOY_KEY }}
-          source: "backend/vibelock-server"
+          source: "backend/*"
           target: "/vibelock/"
           strip_components: 1
 
