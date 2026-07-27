@@ -8,27 +8,3 @@
 
 <script setup>
 </script>
-
-<style scoped>
-.vision-box {
-  max-width: 820px;
-  margin: 0 auto;
-  text-align: center;
-  border: 1px solid rgba(0, 255, 136, 0.2);
-  border-radius: 20px;
-  padding: 3.5rem 2.5rem;
-  background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(0, 255, 136, 0.08), transparent 70%), var(--bg-1);
-}
-
-.vision-box .quote {
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.8vw, 2rem);
-  font-weight: 700;
-  line-height: 1.4;
-  margin-bottom: 1.2rem;
-}
-
-.vision-box .section-desc {
-  margin: 0 auto;
-}
-</style>
