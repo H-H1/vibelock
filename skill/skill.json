@@ -1,11 +1,8 @@
 {
   "name": "vibelock",
-  "version": "1.0.0",
-  "description": "VibeLock - AI 开发者代码加密授权 Skill。触发词：加密代码、给代码上锁、打包发布、代码加密、软件授权、vibelock",
-  "author": "熊黎",
-  "tools": [
-    "tools/obfuscator.py",
-    "tools/packager.py",
-    "tools/security_check.py"
-  ]
+  "version": "2.0.0",
+  "description": "VibeLock - AI 开发者安全商业化 Skill。支持全语言（Python/Node/Go/Java/.NET/Electron）全架构（单机/SaaS/多终端）的代码加密、混淆、打包、授权、反编译防护、攻防测试引导。纯对话引导，零本地依赖。触发词：加密、上锁、打包、授权、安全检测、反编译、安装包制作、保护代码、代码混淆、软件授权、vibelock、防破解、安全加固",
+  "author": "星天途",
+  "homepage": "http://lock.pandlee.cn/",
+  "platforms": ["Trae", "Cursor", "Claude Code", "GitHub Copilot", "Windsurf", "Coze"]
 }
