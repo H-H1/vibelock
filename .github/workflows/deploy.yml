@@ -6,7 +6,6 @@ on:
     # 只监听 frontend 目录下的所有文件变化
     paths:
       - 'frontend/**'
-      - 'deploy/**'
       - 'docker-compose.yml'
       - '.github/**'      
 

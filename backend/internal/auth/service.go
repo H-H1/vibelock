@@ -94,18 +94,18 @@ func (s *Service) Login(p *LoginParams, ip, userAgent string) (string, *user.Use
 	// 4. 状态检查
 	switch u.Status {
 	case user.StatusFrozen:
-		s.recordLog(&u.ID, identifier, ip, userAgent, 1, 0, "账号冻结")
+		s.recordLog(&u.SeasonID, identifier, ip, userAgent, 1, 0, "账号冻结")
 		return "", nil, ErrAccountFrozen
 	case user.StatusCancelled:
-		s.recordLog(&u.ID, identifier, ip, userAgent, 1, 0, "账号已注销")
+		s.recordLog(&u.SeasonID, identifier, ip, userAgent, 1, 0, "账号已注销")
 		return "", nil, ErrAccountCancelled
 	case user.StatusInactive:
-		s.recordLog(&u.ID, identifier, ip, userAgent, 1, 0, "账号未激活")
+		s.recordLog(&u.SeasonID, identifier, ip, userAgent, 1, 0, "账号未激活")
 		return "", nil, ErrAccountInactive
 	}
 
-	// 5. 签发 JWT（claims 只放 uuid，不放自增 id）
-	token, err := s.GenerateToken(u.UUID)
+	// 5. 签发 JWT（claims 只放 season_id）
+	token, err := s.GenerateToken(u.SeasonID)
 	if err != nil {
 		return "", nil, err
 	}
@@ -117,22 +117,22 @@ func (s *Service) Login(p *LoginParams, ip, userAgent string) (string, *user.Use
 		"last_login_ip": ip,
 	})
 	u.LastLoginAt = &now
-	s.recordLog(&u.ID, identifier, ip, userAgent, 1, 1, "")
+	s.recordLog(&u.SeasonID, identifier, ip, userAgent, 1, 1, "")
 
 	return token, &u, nil
 }
 
-// GenerateToken 签发 JWT
-func (s *Service) GenerateToken(uuid string) (string, error) {
+// GenerateToken 签发 JWT（season_id 存入 claims）
+func (s *Service) GenerateToken(seasonID string) (string, error) {
 	claims := jwt.MapClaims{
-		"uuid": uuid,
-		"exp":  time.Now().Add(time.Duration(s.jwtExpireH) * time.Hour).Unix(),
-		"iat":  time.Now().Unix(),
+		"season_id": seasonID,
+		"exp":       time.Now().Add(time.Duration(s.jwtExpireH) * time.Hour).Unix(),
+		"iat":       time.Now().Unix(),
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(s.jwtSecret)
 }
 
-// ParseToken 校验 JWT，返回用户 uuid
+// ParseToken 校验 JWT，返回用户 season_id
 func (s *Service) ParseToken(tokenStr string) (string, error) {
 	token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
@@ -147,30 +147,34 @@ func (s *Service) ParseToken(tokenStr string) (string, error) {
 	if !ok {
 		return "", errors.New("token claims 解析失败")
 	}
-	uuid, _ := claims["uuid"].(string)
-	if uuid == "" {
-		return "", errors.New("token 缺少 uuid")
+	seasonID, _ := claims["season_id"].(string)
+	if seasonID == "" {
+		return "", errors.New("token 缺少 season_id")
 	}
-	return uuid, nil
+	return seasonID, nil
 }
 
-// GetUserByUUID 按 uuid 查询用户（含资料），排除软删除
-func (s *Service) GetUserByUUID(uuid string) (*user.User, error) {
+// GetUserBySeasonID 按 season_id 查询用户（含资料），排除软删除
+func (s *Service) GetUserBySeasonID(seasonID string) (*user.User, error) {
 	var u user.User
-	err := s.db.Preload("Profile").
-		Where("uuid = ? AND deleted_at IS NULL", uuid).
+	err := s.db.Where("season_id = ? AND deleted_at IS NULL", seasonID).
 		First(&u).Error
 	if err != nil {
 		return nil, ErrUserNotFound
+	}
+	// 手动加载 Profile（不依赖 GORM 关联）
+	var p user.Profile
+	if err := s.db.Where("season_id = ?", seasonID).First(&p).Error; err == nil {
+		u.Profile = &p
 	}
 	return &u, nil
 }
 
 // recordLog 异步写登录日志，不阻塞主流程
 // loginType：1-密码 2-邮箱验证码 3-OAuth
-func (s *Service) recordLog(userID *uint64, identifier, ip, userAgent string, loginType, status int8, failedReason string) {
+func (s *Service) recordLog(userID *string, identifier, ip, userAgent string, loginType, status int8, failedReason string) {
 	log := user.LoginLog{
-		UserID:          userID,
+		SeasonID:        userID,
 		LoginType:       loginType,
 		UsernameOrPhone: identifier,
 		IP:              ip,

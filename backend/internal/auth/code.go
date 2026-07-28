@@ -9,11 +9,13 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/vibelock/vibelock-backend/internal/user"
 	"github.com/vibelock/vibelock-backend/pkg/utils"
+
 	"gorm.io/gorm"
 )
 
@@ -29,6 +31,7 @@ var (
 	ErrEmailNotRegistered = errors.New("该邮箱未注册，请先注册")
 	ErrSendTooFrequent    = errors.New("验证码发送过于频繁，请60秒后再试")
 	ErrCodeInvalid        = errors.New("验证码错误或已过期")
+	ErrEmailSendFailed    = errors.New("邮件发送失败，请检查邮箱地址是否有效")
 )
 
 // 验证码类型
@@ -94,7 +97,8 @@ func (s *Service) SendCode(emailAddr, codeType string) error {
 	subject := "VibeLock 验证码"
 	body := buildCodeEmailHTML(code, codeType)
 	if err := s.mailer.Send(emailAddr, subject, body); err != nil {
-		return fmt.Errorf("邮件发送失败，请稍后重试")
+		log.Printf("[EMAIL] send to %s failed: %v", emailAddr, err)
+		return ErrEmailSendFailed
 	}
 	return nil
 }
@@ -137,7 +141,7 @@ func (s *Service) RegisterByEmail(emailAddr, code, registerIP string) (*user.Use
 
 // autoRegister 使用默认值创建用户：自动用户名 + 随机默认密码 + 邮箱前缀昵称
 func (s *Service) autoRegister(emailAddr, registerIP string) (*user.User, error) {
-	username := s.generateUsername()
+	// username := s.generateUsername()
 	defaultPassword := utils.GenerateUUID()
 	hash, err := utils.HashPassword(defaultPassword)
 	if err != nil {
@@ -149,9 +153,13 @@ func (s *Service) autoRegister(emailAddr, registerIP string) (*user.User, error)
 	}
 
 	now := time.Now()
+	uuid := utils.GenID()
+
 	newUser := &user.User{
-		UUID:         utils.GenerateUUID(),
-		Username:     &username,
+		UUID:         uuid,
+		Season:       user.SeasonDefault,
+		SeasonID:     user.SeasonDefault + strconv.FormatInt(uuid, 10),
+		Username:     &emailAddr,
 		Email:        &emailAddr,
 		PasswordHash: hash,
 		Status:       user.StatusNormal,
@@ -167,7 +175,7 @@ func (s *Service) autoRegister(emailAddr, registerIP string) (*user.User, error)
 			return err
 		}
 		return tx.Create(&user.Profile{
-			UserID:   newUser.ID,
+			SeasonID: newUser.SeasonID,
 			Nickname: nickname,
 		}).Error
 	})
@@ -198,24 +206,24 @@ func (s *Service) LoginByCode(emailAddr, code, ip, userAgent string) (string, *u
 	} else {
 		// 已存在用户：校验验证码
 		if verifyErr := s.verifyCode(emailAddr, CodeTypeLogin, code); verifyErr != nil {
-			s.recordLog(&u.ID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "验证码错误")
+			s.recordLog(&u.SeasonID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "验证码错误")
 			return "", nil, verifyErr
 		}
 	}
 
 	switch u.Status {
 	case user.StatusFrozen:
-		s.recordLog(&u.ID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "账号冻结")
+		s.recordLog(&u.SeasonID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "账号冻结")
 		return "", nil, ErrAccountFrozen
 	case user.StatusCancelled:
-		s.recordLog(&u.ID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "账号已注销")
+		s.recordLog(&u.SeasonID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "账号已注销")
 		return "", nil, ErrAccountCancelled
 	case user.StatusInactive:
-		s.recordLog(&u.ID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "账号未激活")
+		s.recordLog(&u.SeasonID, emailAddr, ip, userAgent, loginTypeEmailCode, 0, "账号未激活")
 		return "", nil, ErrAccountInactive
 	}
 
-	token, err := s.GenerateToken(u.UUID)
+	token, err := s.GenerateToken(u.SeasonID)
 	if err != nil {
 		return "", nil, err
 	}
@@ -226,7 +234,7 @@ func (s *Service) LoginByCode(emailAddr, code, ip, userAgent string) (string, *u
 		"last_login_ip": ip,
 	})
 	u.LastLoginAt = &now
-	s.recordLog(&u.ID, emailAddr, ip, userAgent, loginTypeEmailCode, 1, "")
+	s.recordLog(&u.SeasonID, emailAddr, ip, userAgent, loginTypeEmailCode, 1, "")
 
 	return token, &u, nil
 }
@@ -254,8 +262,8 @@ func (s *Service) generateUsername() string {
 			return username
 		}
 	}
-	// 极端情况兜底：直接用 uuid 片段
-	return "u_" + strings.ReplaceAll(utils.GenerateUUID(), "-", "")[:10]
+	// 极端情况兜底：直接用 snowflake id 片段
+	return "u_" + utils.GenIDStr()[:10]
 }
 
 // buildCodeEmailHTML 验证码邮件模板

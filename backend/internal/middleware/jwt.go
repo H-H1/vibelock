@@ -13,7 +13,7 @@ import (
 )
 
 // JWTAuth JWT 认证中间件
-// 校验 Authorization: Bearer <token>，成功后将用户 uuid 写入 context（key: userUUID）
+// 校验 Authorization: Bearer <token>，成功后将用户 season_id 写入 context（key: userSeasonID）
 func JWTAuth(authSvc *auth.Service) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		header := c.GetHeader("Authorization")
@@ -24,14 +24,14 @@ func JWTAuth(authSvc *auth.Service) gin.HandlerFunc {
 		}
 
 		tokenStr := strings.TrimPrefix(header, "Bearer ")
-		uuid, err := authSvc.ParseToken(tokenStr)
+		seasonID, err := authSvc.ParseToken(tokenStr)
 		if err != nil {
 			response.Error(c, http.StatusUnauthorized, response.CodeUnauthorized, err.Error())
 			c.Abort()
 			return
 		}
 
-		c.Set("userUUID", uuid)
+		c.Set("userSeasonID", seasonID)
 		c.Next()
 	}
 }

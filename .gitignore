@@ -90,6 +90,7 @@ out/
 # Vim
 *.swp
 *.swo
+*.exe
 *~
 .*.swp
 

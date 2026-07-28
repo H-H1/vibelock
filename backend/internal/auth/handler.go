@@ -56,6 +56,8 @@ func (h *Handler) SendCode(c *gin.Context) {
 			response.Error(c, http.StatusNotFound, response.CodeNotFound, err.Error())
 		case ErrSendTooFrequent:
 			response.Error(c, http.StatusTooManyRequests, response.CodeBadRequest, err.Error())
+		case ErrEmailSendFailed:
+			response.Error(c, http.StatusBadRequest, response.CodeBadRequest, err.Error())
 		default:
 			response.Error(c, http.StatusInternalServerError, response.CodeInternalError, err.Error())
 		}
@@ -93,7 +95,7 @@ func (h *Handler) Register(c *gin.Context) {
 	}
 
 	// 注册成功直接签发 token，免再次登录
-	token, err := h.svc.GenerateToken(u.UUID)
+	token, err := h.svc.GenerateToken(u.SeasonID)
 	if err != nil {
 		response.Error(c, http.StatusInternalServerError, response.CodeInternalError, "token 签发失败")
 		return
@@ -178,8 +180,8 @@ func (h *Handler) respondLoginError(c *gin.Context, err error) {
 // Me 获取当前登录用户信息
 // GET /api/v1/auth/me
 func (h *Handler) Me(c *gin.Context) {
-	uuid, _ := c.Get("userUUID")
-	u, err := h.svc.GetUserByUUID(uuid.(string))
+	seasonID, _ := c.Get("userSeasonID")
+	u, err := h.svc.GetUserBySeasonID(seasonID.(string))
 	if err != nil {
 		response.Error(c, http.StatusNotFound, response.CodeNotFound, err.Error())
 		return

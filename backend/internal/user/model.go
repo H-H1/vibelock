@@ -14,11 +14,18 @@ const (
 	StatusCancelled = 3 // 已注销
 )
 
+// 赛季常量
+const (
+	SeasonDefault = "s1" // 默认赛季标识
+)
+
 // User 核心用户表
 // 注意：ID 绝不对外暴露，前端一律使用 UUID
 type User struct {
 	ID           uint64     `gorm:"column:id;primaryKey;autoIncrement" json:"-"`
-	UUID         string     `gorm:"column:uuid;type:char(36);uniqueIndex" json:"uuid"`
+	UUID         int64      `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
+	Season       string     `gorm:"column:season;type:varchar(2);not null;default:s1" json:"season"`
+	SeasonID     string     `gorm:"column:season_id;type:varchar(32);uniqueIndex" json:"season_id"`
 	Username     *string    `gorm:"column:username;type:varchar(32);uniqueIndex" json:"username,omitempty"`
 	Email        *string    `gorm:"column:email;type:varchar(100);uniqueIndex" json:"email,omitempty"`
 	CountryCode  string     `gorm:"column:country_code;type:varchar(8);default:+86" json:"country_code,omitempty"`
@@ -31,7 +38,7 @@ type User struct {
 	LastLoginIP  string     `gorm:"column:last_login_ip;type:varchar(45)" json:"-"`
 	DeletedAt    *time.Time `gorm:"column:deleted_at;type:timestamp(3)" json:"-"`
 
-	Profile *Profile `gorm:"foreignKey:UserID" json:"profile,omitempty"`
+	Profile *Profile `gorm:"-" json:"profile,omitempty"`
 }
 
 // TableName 指定表名
@@ -40,7 +47,7 @@ func (User) TableName() string { return "users" }
 // Profile 用户扩展信息表
 type Profile struct {
 	ID        uint64     `gorm:"column:id;primaryKey;autoIncrement" json:"-"`
-	UserID    uint64     `gorm:"column:user_id;uniqueIndex;not null" json:"-"`
+	SeasonID  string     `gorm:"column:season_id;type:varchar(32);uniqueIndex;not null" json:"-"`
 	Nickname  string     `gorm:"column:nickname;type:varchar(50)" json:"nickname"`
 	AvatarURL string     `gorm:"column:avatar_url;type:varchar(255)" json:"avatar_url"`
 	Gender    int8       `gorm:"column:gender;type:smallint;not null;default:0" json:"gender"`
@@ -56,7 +63,7 @@ func (Profile) TableName() string { return "user_profiles" }
 // OAuth 第三方登录关联表
 type OAuth struct {
 	ID             uint64     `gorm:"column:id;primaryKey;autoIncrement" json:"-"`
-	UserID         uint64     `gorm:"column:user_id;index;not null" json:"-"`
+	SeasonID       string     `gorm:"column:season_id;type:varchar(32);index;not null" json:"-"`
 	Provider       string     `gorm:"column:provider;type:varchar(20);uniqueIndex:uk_oauth_provider_user;not null" json:"provider"`
 	ProviderUserID string     `gorm:"column:provider_user_id;type:varchar(100);uniqueIndex:uk_oauth_provider_user;not null" json:"-"`
 	AccessToken    string     `gorm:"column:access_token;type:text" json:"-"`
@@ -71,7 +78,7 @@ func (OAuth) TableName() string { return "user_oauths" }
 // LoginLog 登录日志/风控表
 type LoginLog struct {
 	ID              uint64    `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
-	UserID          *uint64   `gorm:"column:user_id;index" json:"user_id,omitempty"`
+	SeasonID        *string   `gorm:"column:season_id;type:varchar(32);index" json:"season_id,omitempty"`
 	LoginType       int8      `gorm:"column:login_type;type:smallint;not null;default:1" json:"login_type"`
 	UsernameOrPhone string    `gorm:"column:username_or_phone;type:varchar(100)" json:"username_or_phone"`
 	IP              string    `gorm:"column:ip;type:varchar(45)" json:"ip"`
