@@ -11,6 +11,9 @@ BASE_URL = '/api/v1'
 BASE_URL = 'http://127.0.0.1:8090/api/v1'
 // #endif
 
+// 防止多个并发请求同时 401 时重复跳转登录页
+let isRedirectingToLogin = false
+
 /**
  * 发起请求
  * @param {Object} options
@@ -36,9 +39,16 @@ export function request({ url, method = 'GET', data, auth = true }) {
       timeout: 10000,
       success: (res) => {
         if (res.statusCode === 401) {
-          // token 失效：清除登录态并跳转登录页
+          // JWT 无效或过期：清除登录态，reLaunch 清空页面栈跳转登录页
           uni.removeStorageSync('token')
-          uni.navigateTo({ url: '/pages/auth/login' })
+          uni.removeStorageSync('user')
+          if (!isRedirectingToLogin) {
+            isRedirectingToLogin = true
+            uni.reLaunch({
+              url: '/pages/auth/login',
+              complete: () => { isRedirectingToLogin = false }
+            })
+          }
           return reject(res.data)
         }
         if (res.statusCode >= 200 && res.statusCode < 300) {

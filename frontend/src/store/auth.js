@@ -1,11 +1,12 @@
 // 认证状态管理（Pinia）
+// JWT token 持久化到 uni.storage，每次请求由 request.js 自动附加 Authorization header
 import { defineStore } from 'pinia'
 import { loginByCode, getMe, logout as apiLogout } from '@/api/auth'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: uni.getStorageSync('token') || '',
-    user: null
+    user: uni.getStorageSync('user') || null
   }),
 
   getters: {
@@ -20,14 +21,16 @@ export const useAuthStore = defineStore('auth', {
       return res
     },
 
-    // 拉取当前用户信息（启动后恢复登录态）
+    // 拉取当前用户信息（启动后恢复登录态 / 验证 JWT 是否仍有效）
     async fetchMe() {
       if (!this.token) return null
       try {
         const res = await getMe()
         this.user = res.data.user
+        uni.setStorageSync('user', this.user)
         return this.user
       } catch {
+        // JWT 失效或过期，清除登录态
         this.clearAuth()
         return null
       }
@@ -46,12 +49,14 @@ export const useAuthStore = defineStore('auth', {
       this.token = token
       this.user = user
       uni.setStorageSync('token', token)
+      uni.setStorageSync('user', user)
     },
 
     clearAuth() {
       this.token = ''
       this.user = null
       uni.removeStorageSync('token')
+      uni.removeStorageSync('user')
     }
   }
 })

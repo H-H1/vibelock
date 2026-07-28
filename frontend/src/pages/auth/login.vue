@@ -1,5 +1,8 @@
 <template>
   <view class="auth-page">
+    <!-- 主题切换 -->
+    <ThemeFab :top="24" />
+
     <view class="auth-card">
       <view class="auth-header">
         <text class="logo" @tap="goHome">VibeLock</text>
@@ -98,6 +101,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/store/auth'
 import { sendCode } from '@/api/auth'
 import { redirectAfterLogin } from '@/utils/auth'
+import ThemeFab from '@/components/ThemeFab.vue'
 
 const authStore = useAuthStore()
 

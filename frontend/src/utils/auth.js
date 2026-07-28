@@ -19,6 +19,7 @@ export function requireAuth(redirect) {
 }
 
 // 登录成功后按 redirect 回跳（tabBar 页面用 switchTab）
+// 默认进入商城
 export function redirectAfterLogin(redirect) {
   const tabBarPages = [
     '/pages/index/index',
@@ -26,7 +27,7 @@ export function redirectAfterLogin(redirect) {
     '/pages/courses/index',
     '/pages/my/index'
   ]
-  const target = redirect || '/pages/index/index'
+  const target = redirect || '/pages/marketplace/index'
   if (tabBarPages.includes(target)) {
     uni.switchTab({ url: target })
   } else {

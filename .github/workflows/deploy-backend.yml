@@ -65,6 +65,6 @@ jobs:
             cd /vibelock
             # 确保二进制有执行权限
             chmod +x backend/cmd/server/vibelock-server
-            docker compose up -d vibeLock-backend
+            docker compose up -d --force-recreate --build vibeLock-backend
             echo "✅ Backend deployed at $(date)"
-            docker ps | grep vibelock-backend
+            docker ps 

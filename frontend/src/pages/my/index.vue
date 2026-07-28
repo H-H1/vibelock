@@ -1,5 +1,8 @@
 <template>
   <view class="page">
+    <!-- 主题切换 -->
+    <ThemeFab :top="24" />
+
     <!-- 已登录：用户信息卡片 -->
     <template v-if="authStore.isLoggedIn && authStore.user">
       <view class="user-card">
@@ -13,9 +16,37 @@
         </view>
       </view>
 
+      <!-- 快捷入口 -->
+      <view class="quick-grid">
+        <view class="quick-item" @tap="goMarketplace">
+          <text class="quick-icon">🛒</text>
+          <text class="quick-text">逛商城</text>
+        </view>
+        <view class="quick-item" @tap="goOrders">
+          <text class="quick-icon">📦</text>
+          <text class="quick-text">我的订单</text>
+        </view>
+        <view class="quick-item" @tap="goMyProducts">
+          <text class="quick-icon">🏷️</text>
+          <text class="quick-text">我的商品</text>
+        </view>
+        <view class="quick-item" @tap="goHome">
+          <text class="quick-icon">⌂</text>
+          <text class="quick-text">回首页</text>
+        </view>
+      </view>
+
       <view class="menu-list">
-        <view class="menu-item" @tap="todo">
+        <view class="menu-item" @tap="goOrders">
           <text class="menu-text">我的订单</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" @tap="goMyProducts">
+          <text class="menu-text">我发布的商品</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" @tap="goMarketplace">
+          <text class="menu-text">进入商城</text>
           <text class="menu-arrow">›</text>
         </view>
         <view class="menu-item" @tap="todo">
@@ -40,6 +71,12 @@
       </view>
       <text class="guest-tip">登录后可管理你的授权与订单</text>
       <button class="login-btn" @tap="goLogin">登 录 / 注 册</button>
+
+      <!-- 未登录也提供入口 -->
+      <view class="guest-entries">
+        <view class="guest-entry" @tap="goHome">⌂ 返回首页</view>
+        <view class="guest-entry" @tap="goLogin">🛒 逛商城</view>
+      </view>
     </view>
   </view>
 </template>
@@ -48,6 +85,7 @@
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/store/auth'
+import ThemeFab from '@/components/ThemeFab.vue'
 
 const authStore = useAuthStore()
 const loggingOut = ref(false)
@@ -59,6 +97,10 @@ const avatarInitial = computed(() => {
 
 // 每次进入页面刷新用户信息
 onShow(() => {
+  // 官网页面切换过来时 tabBar 可能仍是隐藏状态，强制显示
+  if (typeof uni !== 'undefined' && uni.showTabBar) {
+    uni.showTabBar({ animation: false })
+  }
   if (authStore.isLoggedIn) {
     authStore.fetchMe()
   }
@@ -77,6 +119,22 @@ async function handleLogout() {
 
 function goLogin() {
   uni.navigateTo({ url: '/pages/auth/login?redirect=' + encodeURIComponent('/pages/my/index') })
+}
+
+function goOrders() {
+  uni.navigateTo({ url: '/pages/my/orders' })
+}
+
+function goMyProducts() {
+  uni.navigateTo({ url: '/pages/my/products' })
+}
+
+function goMarketplace() {
+  uni.switchTab({ url: '/pages/marketplace/index' })
+}
+
+function goHome() {
+  uni.switchTab({ url: '/pages/index/index' })
 }
 
 function todo() {
@@ -98,7 +156,7 @@ function todo() {
   border: 1rpx solid var(--border);
   border-radius: 24rpx;
   padding: 40rpx 32rpx;
-  margin-bottom: 32rpx;
+  margin-bottom: 24rpx;
 }
 
 .avatar {
@@ -141,6 +199,33 @@ function todo() {
 
 .email {
   font-size: 24rpx;
+  color: var(--text-1);
+}
+
+/* 快捷入口网格 */
+.quick-grid {
+  display: flex;
+  background: var(--bg-1);
+  border: 1rpx solid var(--border);
+  border-radius: 24rpx;
+  padding: 28rpx 0;
+  margin-bottom: 24rpx;
+}
+
+.quick-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.quick-icon {
+  font-size: 48rpx;
+}
+
+.quick-text {
+  font-size: 40rpx;
   color: var(--text-1);
 }
 
@@ -233,11 +318,25 @@ function todo() {
   color: #050810;
   font-size: 30rpx;
   font-weight: 600;
-  margin-bottom: 24rpx;
+  margin-bottom: 48rpx;
 }
 
 .login-btn::after {
   border: none;
 }
 
+/* 未登录底部入口 */
+.guest-entries {
+  display: flex;
+  gap: 24rpx;
+}
+
+.guest-entry {
+  padding: 20rpx 32rpx;
+  background: var(--bg-1);
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: var(--text-1);
+}
 </style>

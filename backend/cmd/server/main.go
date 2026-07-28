@@ -8,6 +8,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/vibelock/vibelock-backend/internal/auth"
 	"github.com/vibelock/vibelock-backend/internal/middleware"
+	"github.com/vibelock/vibelock-backend/internal/order"
+	"github.com/vibelock/vibelock-backend/internal/payment"
+	"github.com/vibelock/vibelock-backend/internal/product"
 	"github.com/vibelock/vibelock-backend/internal/user"
 	"github.com/vibelock/vibelock-backend/pkg/config"
 	"github.com/vibelock/vibelock-backend/pkg/db"
@@ -36,13 +39,17 @@ func main() {
 	defer rdb.Close()
 	log.Printf("Redis connected: %s:%s", cfg.Redis.Host, cfg.Redis.Port)
 
-	// 3. 自动迁移表结构（等价于 migrations/001_create_auth_tables.sql）
+	// 3. 自动迁移表结构（等价于 migrations/001 + 002）
 	if err := gormDB.AutoMigrate(
 		&user.User{},
 		&user.Profile{},
 		&user.OAuth{},
 		&user.LoginLog{},
 		&user.VerificationCode{},
+		&product.Product{},
+		&product.ProductPackage{},
+		&order.Order{},
+		&payment.Payment{},
 	); err != nil {
 		log.Fatalf("AutoMigrate failed: %v", err)
 	}
@@ -53,6 +60,15 @@ func main() {
 	authSvc := auth.NewService(gormDB, rdb, cfg.JWT.Secret, cfg.JWT.ExpireHours, mailer, cfg.Server.Mode == "debug")
 	authHandler := auth.NewHandler(authSvc)
 	jwtMiddleware := middleware.JWTAuth(authSvc)
+
+	// 商品 → 订单 → 支付（依赖链：order 依赖 product + payment）
+	productSvc := product.NewService(gormDB)
+	paymentSvc := payment.NewService(gormDB)
+	orderSvc := order.NewService(gormDB, productSvc, paymentSvc)
+
+	productHandler := product.NewHandler(productSvc)
+	orderHandler := order.NewHandler(orderSvc)
+	paymentHandler := payment.NewHandler(paymentSvc)
 
 	r := gin.Default()
 
@@ -69,6 +85,9 @@ func main() {
 		})
 
 		authHandler.RegisterRoutes(v1, jwtMiddleware)
+		productHandler.RegisterRoutes(v1, jwtMiddleware)
+		orderHandler.RegisterRoutes(v1, jwtMiddleware)
+		paymentHandler.RegisterRoutes(v1, jwtMiddleware)
 	}
 
 	port := ":" + cfg.Server.Port
