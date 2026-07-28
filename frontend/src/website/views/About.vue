@@ -65,3 +65,20 @@ import qrcodeImg from '@/website/assets/vibelock-beta-qrcode.png'
 
 const qrImgSrc = qrcodeImg
 </script>
+
+<style scoped>
+.beta-qr img,
+.beta-qr uni-image,
+.beta-qr uni-image img {
+  width: 240px !important;
+  height: 240px !important;
+  min-width: 240px !important;
+  min-height: 240px !important;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px;
+  box-shadow: 0 0 50px rgba(0, 255, 136, 0.25);
+  display: block;
+  margin: 0 auto;
+}
+</style>

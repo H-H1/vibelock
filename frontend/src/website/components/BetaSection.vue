@@ -18,3 +18,20 @@
 <script setup>
 import qrcodeImg from '@/website/assets/vibelock-beta-qrcode.png'
 </script>
+
+<style scoped>
+.beta-qr img,
+.beta-qr uni-image,
+.beta-qr uni-image img {
+  width: 320px !important;
+  height: 320px !important;
+  min-width: 320px !important;
+  min-height: 320px !important;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px;
+  box-shadow: 0 0 50px rgba(0, 255, 136, 0.25);
+  display: block;
+  margin: 0 auto;
+}
+</style>

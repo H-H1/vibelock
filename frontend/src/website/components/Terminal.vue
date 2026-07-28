@@ -67,6 +67,9 @@ function getPromptEl() {
 function typeCommand(callback) {
   const cmdEl = getCmdEl()
   if (!cmdEl) { callback(); return }
+  // 显示第一行（命令行）
+  const firstLine = cmdEl.closest('.t-line')
+  if (firstLine) firstLine.classList.remove('t-hidden')
   let i = 0
   const type = () => {
     if (i < TYPING_CMD.length) {
@@ -116,10 +119,8 @@ function hideCursor() {
 function resetAll() {
   if (terminalRef.value) {
     const allLines = terminalRef.value.querySelectorAll('.t-line')
-    allLines.forEach((line, i) => {
-      if (i < allLines.length - 1) {
-        line.classList.add('t-hidden')
-      }
+    allLines.forEach((line) => {
+      line.classList.add('t-hidden')
     })
     const cmdEl = getCmdEl()
     if (cmdEl) cmdEl.textContent = ''
@@ -158,21 +159,21 @@ function stopAnimation() {
 }
 
 onMounted(() => {
-  // Fallback: start animation after a short delay if observer doesn't fire
-  const fallbackTimer = setTimeout(() => {
-    if (!isRunning) startAnimation()
-  }, 800)
+  // 延迟启动动画，确保 DOM 已渲染
+  const startTimer = setTimeout(() => {
+    startAnimation()
+  }, 500)
 
   observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        clearTimeout(fallbackTimer)
-        startAnimation()
+        clearTimeout(startTimer)
+        if (!isRunning) startAnimation()
       } else {
         stopAnimation()
       }
     })
-  }, { threshold: 0.1 })
+  }, { threshold: 0.25 })
 
   if (terminalRef.value) {
     observer.observe(terminalRef.value)

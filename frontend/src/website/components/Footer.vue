@@ -13,9 +13,9 @@
           <h4>产品</h4>
           <ul>
             <li><a href="javascript:void(0)" @click.prevent="goTop">首页</a></li>
-            <li><a href="javascript:void(0)" @click.prevent="toastBuilding">产品</a></li>
-            <li><a href="javascript:void(0)" @click.prevent="toastBuilding">定价</a></li>
-            <li><a href="javascript:void(0)" @click.prevent="toastBuilding">关于</a></li>
+            <li><a href="javascript:void(0)" @click.prevent="navigateTo('/pages/product/index')">产品</a></li>
+            <li><a href="javascript:void(0)" @click.prevent="navigateTo('/pages/pricing/index')">定价</a></li>
+            <li><a href="javascript:void(0)" @click.prevent="navigateTo('/pages/about/index')">关于</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -51,17 +51,11 @@ function scrollToBeta() {
   document.getElementById('beta')?.scrollIntoView({ behavior: 'smooth' })
 }
 
-function goLogin() {
+function navigateTo(url) {
   if (typeof uni !== 'undefined' && uni.navigateTo) {
-    uni.navigateTo({ url: '/pages/auth/login' })
+    uni.navigateTo({ url })
   } else {
-    window.location.href = '/pages/auth/login'
-  }
-}
-
-function toastBuilding() {
-  if (typeof uni !== 'undefined' && uni.showToast) {
-    uni.showToast({ title: '页面建设中', icon: 'none' })
+    window.location.href = url
   }
 }
 </script>

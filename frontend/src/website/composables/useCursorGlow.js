@@ -1,8 +1,7 @@
 import { onMounted, onUnmounted } from 'vue'
 
 export function useCursorGlow() {
-  const isTouch = window.matchMedia('(hover: none)').matches
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let isTouch = false, reducedMotion = false
   let glow = null, mouseX = 0, mouseY = 0, gx = 0, gy = 0, rafId = null
 
   function onMouseMove(e) {
@@ -21,6 +20,9 @@ export function useCursorGlow() {
   }
 
   onMounted(() => {
+    if (typeof window === 'undefined') return
+    isTouch = window.matchMedia('(hover: none)').matches
+    reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (isTouch || reducedMotion) return
     glow = document.createElement('div')
     glow.className = 'cursor-glow'

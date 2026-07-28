@@ -1,24 +1,35 @@
 <template>
-  <canvas ref="canvasRef" id="binaryRain" aria-hidden="true"></canvas>
+  <canvas id="binaryRain" aria-hidden="true"></canvas>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 
-const canvasRef = ref(null)
 let ctx = null, particles = [], running = true, rafId = null
 let mouseX = 0, mouseY = 0
+let isTouch = false, isMobile = false, reducedMotion = false
+let currentDensity = 0.00007
 
-const isTouch = window.matchMedia('(hover: none)').matches
-const isMobile = window.innerWidth < 768
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const DENSITY = isMobile ? 0.000035 : 0.00007
+function getCanvas() {
+  // uni-app H5 wraps canvas in <uni-canvas>, need to find the actual <canvas> element
+  // Try multiple strategies to find the canvas
+  let canvas = document.getElementById('binaryRain')
+  if (canvas && canvas.tagName === 'CANVAS') return canvas
+
+  // uni-app may wrap canvas in <uni-canvas> with the id on the wrapper
+  const uniCanvas = document.querySelector('uni-canvas canvas') ||
+                    document.querySelector('#binaryRain canvas') ||
+                    document.querySelector('canvas')
+  if (uniCanvas) return uniCanvas
+
+  return canvas
+}
 
 function initParticles() {
-  const canvas = canvasRef.value
+  const canvas = getCanvas()
   if (!canvas) return
   particles = []
-  const count = Math.floor(canvas.width * canvas.height * DENSITY)
+  const count = Math.floor(canvas.width * canvas.height * currentDensity)
   for (let i = 0; i < count; i++) {
     particles.push({
       x: Math.random() * canvas.width,
@@ -33,7 +44,7 @@ function initParticles() {
 }
 
 function resize() {
-  const canvas = canvasRef.value
+  const canvas = getCanvas()
   if (!canvas) return
   canvas.width = window.innerWidth
   canvas.height = window.innerHeight
@@ -42,7 +53,7 @@ function resize() {
 
 function draw() {
   if (!running || !ctx) return
-  const canvas = canvasRef.value
+  const canvas = getCanvas()
   if (!canvas) return
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   const mx = mouseX, my = mouseY
@@ -92,9 +103,38 @@ function onVisibilityChange() {
 }
 
 onMounted(() => {
+  isTouch = window.matchMedia('(hover: none)').matches
+  isMobile = window.innerWidth < 768
+  reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  currentDensity = isMobile ? 0.000035 : 0.00007
+
   if (reducedMotion) return
-  const canvas = canvasRef.value
+  const canvas = getCanvas()
   if (!canvas) return
+  if (typeof canvas.getContext !== 'function') return
+  
+  // 强制设置 canvas 样式，确保在 uni-app 环境中也能正确显示
+  // 这是解决数字雨遮挡文字和按钮的关键修复
+  canvas.style.position = 'fixed'
+  canvas.style.top = '0'
+  canvas.style.left = '0'
+  canvas.style.width = '100vw'
+  canvas.style.height = '100vh'
+  canvas.style.zIndex = '0'
+  canvas.style.pointerEvents = 'none'
+  
+  // 同时设置父元素（uni-canvas）的样式
+  const uniCanvas = canvas.parentElement
+  if (uniCanvas && uniCanvas.tagName === 'UNI-CANVAS') {
+    uniCanvas.style.position = 'fixed'
+    uniCanvas.style.top = '0'
+    uniCanvas.style.left = '0'
+    uniCanvas.style.width = '100vw'
+    uniCanvas.style.height = '100vh'
+    uniCanvas.style.zIndex = '0'
+    uniCanvas.style.pointerEvents = 'none'
+  }
+  
   ctx = canvas.getContext('2d')
   document.addEventListener('mousemove', onMouseMove)
   document.addEventListener('visibilitychange', onVisibilityChange)

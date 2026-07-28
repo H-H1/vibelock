@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: '支持哪些 AI IDE？',
-    a: '首发 AI Agent Skill，后续覆盖 Cursor、Claude Code、Copilot 等主流 AI IDE。'
+    a: '首发Trae平台，支持所有AIAgent平台，持续上架各skill商店。'
   },
   {
     q: '什么是授权额度？',

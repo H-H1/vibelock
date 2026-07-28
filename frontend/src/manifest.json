@@ -13,7 +13,11 @@
     "router": {
       "mode": "history",
       "base": "/"
-    }
+    },
+    "devServer": {},
+    "optimization": {},
+    "template": "",
+    "sdkConfigs": {}
   },
   "mp-weixin": {
     "appid": "",
