@@ -78,7 +78,7 @@
         <view class="guest-entry" @tap="goLogin">🛒 逛商城</view>
       </view>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
@@ -87,7 +87,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/store/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const authStore = useAuthStore()
 const loggingOut = ref(false)
@@ -146,6 +146,20 @@ function todo() {
   padding: 32rpx 32rpx 140rpx;
   background: var(--bg-0);
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+}
+/* #endif */
 
 .user-card {
   display: flex;

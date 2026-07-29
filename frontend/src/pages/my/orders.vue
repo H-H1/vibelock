@@ -78,7 +78,7 @@
       <text class="page-info">{{ page }} / {{ totalPages }}</text>
       <button class="page-btn" :disabled="page >= totalPages" @tap="changePage(page + 1)">下一页</button>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
@@ -87,7 +87,7 @@ import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getOrders, payOrder, renewOrder, cancelOrder } from '@/api/order'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const tabs = [
   { label: '全部', value: '' },
@@ -240,6 +240,20 @@ onShow(() => {
   background: var(--bg-0);
   padding: 24rpx 24rpx 140rpx;
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+}
+/* #endif */
 
 /* 状态筛选 */
 .tabs {

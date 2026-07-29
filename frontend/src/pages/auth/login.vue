@@ -92,7 +92,6 @@
         <text class="footer-text">未注册的邮箱验证通过后将自动创建账号</text>
       </view>
     </view>
-    <MobileTabbar />
   </view>
 </template>
 
@@ -103,7 +102,6 @@ import { useAuthStore } from '@/store/auth'
 import { sendCode } from '@/api/auth'
 import { redirectAfterLogin } from '@/utils/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const authStore = useAuthStore()
 
@@ -158,6 +156,11 @@ const filteredSuffixes = computed(() => {
 
 onLoad((options) => {
   redirect.value = options?.redirect ? decodeURIComponent(options.redirect) : ''
+
+  // 已有登录态（storage 中存在 token/user）：无需重复登录，直接跳转商城或 redirect 目标页
+  if (authStore.isLoggedIn && authStore.user) {
+    redirectAfterLogin(redirect.value)
+  }
 })
 
 onUnmounted(() => { if (timer) clearInterval(timer) })

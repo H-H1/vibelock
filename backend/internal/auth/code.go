@@ -175,6 +175,7 @@ func (s *Service) autoRegister(emailAddr, registerIP string) (*user.User, error)
 			return err
 		}
 		return tx.Create(&user.Profile{
+			UUID:     utils.GenID(),
 			SeasonID: newUser.SeasonID,
 			Nickname: nickname,
 		}).Error

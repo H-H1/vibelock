@@ -45,14 +45,14 @@
       <text class="preview-desc">10 节课讲透：定价策略、加密授权、私域分发、长期变现。内测用户免费。</text>
       <button class="preview-btn" @tap="toastBuilding">预约课程</button>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
 <script setup>
 import { useAuthStore } from '@/store/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const authStore = useAuthStore()
 
@@ -91,6 +91,20 @@ function toastBuilding() {
   background: var(--bg-0);
   padding: 40rpx 24rpx 180rpx;
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+}
+/* #endif */
 
 .header {
   text-align: center;

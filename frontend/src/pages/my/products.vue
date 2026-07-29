@@ -170,7 +170,7 @@
         </view>
       </view>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
@@ -180,7 +180,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { getProducts, deleteProduct, updateProduct } from '@/api/product'
 import { useAuthStore } from '@/store/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const authStore = useAuthStore()
 const list = ref([])
@@ -336,6 +336,20 @@ onShow(() => {
   position: relative;
   overflow: hidden;
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+}
+/* #endif */
 
 /* ============ 背景特效 ============ */
 .orb-bg {

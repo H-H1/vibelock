@@ -105,15 +105,15 @@ body {
   background-color: var(--bg-0);
 }
 
-/* ============ H5 端隐藏原生 tabBar，使用自定义 MobileTabbar ============ */
+/* ============ H5 端隐藏原生 tabBar，使用左侧 MarketplaceSidebar 导航 ============ */
 /* #ifdef H5 */
-.uni-tabbar,
-.uni-app--showtabbar uni-page-wrapper {
+/* 只隐藏原生底部 tabBar 组件本身，不能隐藏 uni-page-wrapper（会把页面内容一起藏掉导致黑屏） */
+.uni-tabbar {
   display: none !important;
 }
 /* 页面底部不留 tabBar 空间 */
-uni-app--showtabbar .uni-app--leftwindow,
-uni-app--showtabbar .uni-app--rightwindow {
+.uni-app--showtabbar .uni-app--leftwindow,
+.uni-app--showtabbar .uni-app--rightwindow {
   bottom: 0 !important;
 }
 /* #endif */

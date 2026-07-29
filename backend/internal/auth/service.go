@@ -174,6 +174,7 @@ func (s *Service) GetUserBySeasonID(seasonID string) (*user.User, error) {
 // loginType：1-密码 2-邮箱验证码 3-OAuth
 func (s *Service) recordLog(userID *string, identifier, ip, userAgent string, loginType, status int8, failedReason string) {
 	log := user.LoginLog{
+		UUID:            utils.GenID(),
 		SeasonID:        userID,
 		LoginType:       loginType,
 		UsernameOrPhone: identifier,

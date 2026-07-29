@@ -88,7 +88,7 @@
       <text class="empty-icon">😕</text>
       <text class="empty-title">商品不存在</text>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
@@ -99,7 +99,7 @@ import { getProductDetail } from '@/api/product'
 import { createOrder, payOrder } from '@/api/order'
 import BubbleBackground from '@/components/BubbleBackground.vue'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const product = ref(null)
 const loading = ref(true)
@@ -177,6 +177,27 @@ onLoad((options) => {
   position: relative;
   overflow: hidden;
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  .bottom-bar {
+    left: 260rpx;
+    transition: left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+  .mp-sidebar-collapsed .bottom-bar {
+    left: 96rpx;
+  }
+}
+/* #endif */
 
 /* Orb 光晕背景（去蓝调，纯黑+绿） */
 .orb-bg {

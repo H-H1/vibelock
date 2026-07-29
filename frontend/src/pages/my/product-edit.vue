@@ -235,7 +235,7 @@
         </view>
       </view>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
@@ -244,7 +244,7 @@ import { ref, reactive } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { createProduct, updateProduct, getProductDetail } from '@/api/product'
 import ThemeFab from '@/components/ThemeFab.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const isEdit = ref(false)
 const loading = ref(false)
@@ -422,6 +422,20 @@ onLoad((options) => {
   position: relative;
   overflow: hidden;
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+}
+/* #endif */
 
 /* ============ 背景特效（去蓝调，纯黑+绿） ============ */
 .orb-bg {

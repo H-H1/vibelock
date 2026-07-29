@@ -47,6 +47,7 @@ func (User) TableName() string { return "users" }
 // Profile 用户扩展信息表
 type Profile struct {
 	ID        uint64     `gorm:"column:id;primaryKey;autoIncrement" json:"-"`
+	UUID      int64      `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
 	SeasonID  string     `gorm:"column:season_id;type:varchar(32);uniqueIndex;not null" json:"-"`
 	Nickname  string     `gorm:"column:nickname;type:varchar(50)" json:"nickname"`
 	AvatarURL string     `gorm:"column:avatar_url;type:varchar(255)" json:"avatar_url"`
@@ -63,6 +64,7 @@ func (Profile) TableName() string { return "user_profiles" }
 // OAuth 第三方登录关联表
 type OAuth struct {
 	ID             uint64     `gorm:"column:id;primaryKey;autoIncrement" json:"-"`
+	UUID           int64      `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
 	SeasonID       string     `gorm:"column:season_id;type:varchar(32);index;not null" json:"-"`
 	Provider       string     `gorm:"column:provider;type:varchar(20);uniqueIndex:uk_oauth_provider_user;not null" json:"provider"`
 	ProviderUserID string     `gorm:"column:provider_user_id;type:varchar(100);uniqueIndex:uk_oauth_provider_user;not null" json:"-"`
@@ -78,6 +80,7 @@ func (OAuth) TableName() string { return "user_oauths" }
 // LoginLog 登录日志/风控表
 type LoginLog struct {
 	ID              uint64    `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
+	UUID            int64     `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
 	SeasonID        *string   `gorm:"column:season_id;type:varchar(32);index" json:"season_id,omitempty"`
 	LoginType       int8      `gorm:"column:login_type;type:smallint;not null;default:1" json:"login_type"`
 	UsernameOrPhone string    `gorm:"column:username_or_phone;type:varchar(100)" json:"username_or_phone"`
@@ -94,6 +97,7 @@ func (LoginLog) TableName() string { return "login_logs" }
 // VerificationCode 验证码表（code 存 SHA-256 哈希，不存明文）
 type VerificationCode struct {
 	ID         uint64     `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
+	UUID       int64      `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
 	Identifier string     `gorm:"column:identifier;type:varchar(100);not null;index:idx_verify_identifier" json:"identifier"`
 	CodeHash   string     `gorm:"column:code_hash;type:char(64);not null" json:"-"`
 	Type       string     `gorm:"column:type;type:varchar(20);not null;index:idx_verify_identifier" json:"type"`

@@ -22,15 +22,11 @@
       <button class="nav-burger" aria-label="菜单" @click="isMenuOpen = !isMenuOpen">☰</button>
     </div>
   </nav>
-
-  <!-- 官网页面底部快捷导航（使用统一组件） -->
-  <MobileTabbar />
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const isScrolled = ref(false)
 const isMenuOpen = ref(false)

@@ -112,7 +112,7 @@
         </view>
       </view>
     </view>
-    <MobileTabbar />
+    <MarketplaceSidebar />
   </view>
 </template>
 
@@ -122,7 +122,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { getProducts } from '@/api/product'
 import { useAuthStore } from '@/store/auth'
 import BubbleBackground from '@/components/BubbleBackground.vue'
-import MobileTabbar from '@/components/MobileTabbar.vue'
+import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
 
 const authStore = useAuthStore()
 
@@ -218,6 +218,20 @@ onShow(() => {
   position: relative;
   overflow: hidden;
 }
+
+/* H5 端为左侧边栏腾出空间 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .page {
+    padding-left: 260rpx;
+    transition: padding-left 0.25s ease;
+  }
+  /* 侧边栏收起时减小留白 */
+  .mp-sidebar-collapsed .page {
+    padding-left: 96rpx;
+  }
+}
+/* #endif */
 
 /* ============ Orb 光晕背景（去蓝调，纯黑+绿） ============ */
 .orb-bg {
@@ -373,7 +387,7 @@ onShow(() => {
 .content {
   position: relative;
   z-index: 5;
-  padding: 32rpx 32rpx 260rpx;
+  padding: 32rpx 32rpx 80rpx;
 }
 
 /* ============ 分类导航 ============ */
