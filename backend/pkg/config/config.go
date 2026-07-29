@@ -53,6 +53,7 @@ var envPattern = regexp.MustCompile(`\$\{([A-Z0-9_]+)(?::-([^}]*))?\}`)
 
 // Load 加载配置文件，支持 ${ENV:-default} 环境变量占位符
 // 查找顺序：./config/config.yaml -> ../config/config.yaml -> ../../config/config.yaml
+// 如果存在 config.local.yaml（gitignore），会合并覆盖 config.yaml 中的同名配置
 func Load() (*Config, error) {
 	if globalConfig != nil {
 		return globalConfig, nil
@@ -89,6 +90,32 @@ func Load() (*Config, error) {
 	if err := yaml.Unmarshal([]byte(expanded), cfg); err != nil {
 		return nil, fmt.Errorf("parse config.yaml: %w", err)
 	}
+
+	// 加载本地配置覆盖（gitignore，仅本地开发使用）
+	localPaths := []string{
+		filepath.Join("config", "config.local.yaml"),
+		filepath.Join("..", "config", "config.local.yaml"),
+		filepath.Join("..", "..", "config", "config.local.yaml"),
+	}
+	for _, p := range localPaths {
+		localRaw, localErr := os.ReadFile(p)
+		if localErr == nil {
+			localExpanded := envPattern.ReplaceAllStringFunc(string(localRaw), func(m string) string {
+				sub := envPattern.FindStringSubmatch(m)
+				if v := os.Getenv(sub[1]); v != "" {
+					return v
+				}
+				return sub[2]
+			})
+			if err := yaml.Unmarshal([]byte(localExpanded), cfg); err != nil {
+				fmt.Printf("[CONFIG] warn: parse config.local.yaml failed: %v\n", err)
+			} else {
+				fmt.Printf("[CONFIG] loaded local override: %s\n", p)
+			}
+			break
+		}
+	}
+
 	globalConfig = cfg
 	return cfg, nil
 }
