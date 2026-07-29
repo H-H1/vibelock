@@ -92,6 +92,7 @@
         <text class="footer-text">未注册的邮箱验证通过后将自动创建账号</text>
       </view>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -102,6 +103,7 @@ import { useAuthStore } from '@/store/auth'
 import { sendCode } from '@/api/auth'
 import { redirectAfterLogin } from '@/utils/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const authStore = useAuthStore()
 
@@ -264,7 +266,7 @@ function goHome() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32rpx;
+  padding: 32rpx 32rpx 140rpx;
   background: var(--bg-0);
 }
 

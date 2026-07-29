@@ -105,27 +105,16 @@ body {
   background-color: var(--bg-0);
 }
 
-/* ============ 放大底部 tabBar 字体 ============ */
-/* uni-app H5 端 tabBar 标签有内联 style font-size: 10px，需 !important 覆盖 */
-.uni-tabbar .uni-tabbar__label,
-.uni-tabbar__label {
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.5px !important;
+/* ============ H5 端隐藏原生 tabBar，使用自定义 MobileTabbar ============ */
+/* #ifdef H5 */
+.uni-tabbar,
+.uni-app--showtabbar uni-page-wrapper {
+  display: none !important;
 }
-
-.uni-tabbar .uni-tabbar__bd {
-  height: 56px !important;
+/* 页面底部不留 tabBar 空间 */
+uni-app--showtabbar .uni-app--leftwindow,
+uni-app--showtabbar .uni-app--rightwindow {
+  bottom: 0 !important;
 }
-
-/* 选中态文字加粗发光 */
-.uni-tabbar .uni-tabbar__item.uni-tabbar__item--active .uni-tabbar__label {
-  font-weight: 700 !important;
-}
-
-/* tabBar 背景跟随主题 */
-.uni-tabbar {
-  background-color: var(--bg-1) !important;
-}
+/* #endif */
 </style>

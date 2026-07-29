@@ -78,6 +78,7 @@
       <text class="page-info">{{ page }} / {{ totalPages }}</text>
       <button class="page-btn" :disabled="page >= totalPages" @tap="changePage(page + 1)">下一页</button>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -86,6 +87,7 @@ import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getOrders, payOrder, renewOrder, cancelOrder } from '@/api/order'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const tabs = [
   { label: '全部', value: '' },
@@ -236,7 +238,7 @@ onShow(() => {
 .page {
   min-height: 100vh;
   background: var(--bg-0);
-  padding: 24rpx;
+  padding: 24rpx 24rpx 140rpx;
 }
 
 /* 状态筛选 */

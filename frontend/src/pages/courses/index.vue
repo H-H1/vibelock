@@ -45,22 +45,16 @@
       <text class="preview-desc">10 节课讲透：定价策略、加密授权、私域分发、长期变现。内测用户免费。</text>
       <button class="preview-btn" @tap="toastBuilding">预约课程</button>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
 <script setup>
 import { useAuthStore } from '@/store/auth'
-import { onShow } from '@dcloudio/uni-app'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const authStore = useAuthStore()
-
-// 官网页面切换过来时 tabBar 可能仍是隐藏状态，强制显示
-onShow(() => {
-  if (typeof uni !== 'undefined' && uni.showTabBar) {
-    uni.showTabBar({ animation: false })
-  }
-})
 
 function goMarketplace() {
   if (!authStore.isLoggedIn) {
@@ -95,7 +89,7 @@ function toastBuilding() {
 .page {
   min-height: 100vh;
   background: var(--bg-0);
-  padding: 40rpx 24rpx 80rpx;
+  padding: 40rpx 24rpx 180rpx;
 }
 
 .header {

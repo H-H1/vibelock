@@ -112,6 +112,7 @@
         </view>
       </view>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -121,6 +122,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { getProducts } from '@/api/product'
 import { useAuthStore } from '@/store/auth'
 import BubbleBackground from '@/components/BubbleBackground.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const authStore = useAuthStore()
 
@@ -197,10 +199,6 @@ function goDetail(seasonId) {
 }
 
 onShow(() => {
-  // 官网页面切换过来时 tabBar 可能仍是隐藏状态，强制显示
-  if (typeof uni !== 'undefined' && uni.showTabBar) {
-    uni.showTabBar({ animation: false })
-  }
   // JWT 登录守卫：未登录跳转登录页，登录后回跳商城
   if (!authStore.isLoggedIn) {
     uni.navigateTo({
@@ -375,7 +373,7 @@ onShow(() => {
 .content {
   position: relative;
   z-index: 5;
-  padding: 32rpx 32rpx 120rpx;
+  padding: 32rpx 32rpx 260rpx;
 }
 
 /* ============ 分类导航 ============ */

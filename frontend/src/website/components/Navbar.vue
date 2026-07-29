@@ -23,26 +23,14 @@
     </div>
   </nav>
 
-  <!-- 官网页面隐藏了 tabBar，移动端补充底部快捷入口 -->
-  <nav class="mobile-tabbar">
-    <a class="mtab-item" :class="{ active: activePage === 'index' }" @click.prevent="navigateTo('/pages/index/index')">
-      <span class="mtab-icon">⌂</span><span class="mtab-text">首页</span>
-    </a>
-    <a class="mtab-item" :class="{ active: activePage === 'marketplace' }" @click.prevent="goMarketplace">
-      <span class="mtab-icon">🛒</span><span class="mtab-text">商城</span>
-    </a>
-    <a class="mtab-item" @click.prevent="navigateTo('/pages/courses/index')">
-      <span class="mtab-icon">📚</span><span class="mtab-text">课程</span>
-    </a>
-    <a class="mtab-item" @click.prevent="goMy">
-      <span class="mtab-icon">👤</span><span class="mtab-text">我的</span>
-    </a>
-  </nav>
+  <!-- 官网页面底部快捷导航（使用统一组件） -->
+  <MobileTabbar />
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const isScrolled = ref(false)
 const isMenuOpen = ref(false)
@@ -120,27 +108,6 @@ function goMarketplace() {
   }
 }
 
-// 进入"我的"：已登录直接进，未登录跳登录页
-function goMy() {
-  isMenuOpen.value = false
-  refreshLoginState()
-  if (isLoggedIn.value) {
-    if (typeof uni !== 'undefined' && uni.switchTab) {
-      uni.switchTab({ url: '/pages/my/index' })
-    } else {
-      window.location.href = '/pages/my/index'
-    }
-  } else {
-    if (typeof uni !== 'undefined' && uni.navigateTo) {
-      uni.navigateTo({
-        url: '/pages/auth/login?redirect=' + encodeURIComponent('/pages/my/index')
-      })
-    } else {
-      window.location.href = '/pages/auth/login?redirect=' + encodeURIComponent('/pages/my/index')
-    }
-  }
-}
-
 function goLogin() {
   isMenuOpen.value = false
   // 兼容 uni-app 与浏览器环境
@@ -175,51 +142,4 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 移动端底部快捷导航：仅在小屏 + 官网页面（隐藏 tabBar）时显示 */
-.mobile-tabbar {
-  display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 999;
-  background: rgba(10, 15, 28, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1rpx solid rgba(168, 179, 199, 0.12);
-  padding: 12rpx 0 calc(12rpx + env(safe-area-inset-bottom));
-  justify-content: space-around;
-}
-
-.mtab-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-  padding: 8rpx 24rpx;
-  color: #5a6378;
-  font-size: 22rpx;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.mtab-item.active {
-  color: #00ff88;
-}
-
-.mtab-icon {
-  font-size: 36rpx;
-  line-height: 1;
-}
-
-.mtab-text {
-  font-size: 22rpx;
-}
-
-/* 小屏显示底部快捷导航 */
-@media (max-width: 768px) {
-  .mobile-tabbar {
-    display: flex;
-  }
-}
 </style>

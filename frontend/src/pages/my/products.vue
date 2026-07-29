@@ -10,18 +10,18 @@
     </view>
 
     <!-- Hero 头部 -->
-    <view class="hero">
-      <view class="hero-inner">
-        <view class="hero-badge"><view class="dot"></view>商家工作台 · 商品管理</view>
-        <text class="hero-title">我发布的<text class="green"> 商品</text></text>
-        <text class="hero-sub">管理你的商品上下架、价格与授权策略。每一件作品，都是商业化的起点。</text>
-        <view class="hero-actions">
-          <view class="btn-primary" @tap="goAdd">
-            <text class="btn-icon">+</text>
+    <view class="mp-hero">
+      <view class="mp-hero-inner">
+        <view class="mp-hero-badge"><view class="mp-dot"></view>商家工作台 · 商品管理</view>
+        <text class="mp-hero-title">我发布的<text class="mp-green"> 商品</text></text>
+        <text class="mp-hero-sub">管理你的商品上下架、价格与授权策略。每一件作品，都是商业化的起点。</text>
+        <view class="mp-hero-actions">
+          <view class="mp-btn-primary" @tap="goAdd">
+            <text class="mp-btn-icon">+</text>
             <text>发布新商品</text>
           </view>
-          <view class="btn-ghost" @tap="goMarketplace">
-            <text>前往商城 →</text>
+          <view class="mp-btn-ghost" @tap="goMarketplace">
+            <text>前往商城 -></text>
           </view>
         </view>
       </view>
@@ -35,12 +35,12 @@
       </view>
       <view class="stat-divider"></view>
       <view class="stat-item">
-        <text class="stat-num green">{{ stats.published }}</text>
+        <text class="stat-num stat-green">{{ stats.published }}</text>
         <text class="stat-label">已上架</text>
       </view>
       <view class="stat-divider"></view>
       <view class="stat-item">
-        <text class="stat-num amber">{{ stats.draft }}</text>
+        <text class="stat-num stat-amber">{{ stats.draft }}</text>
         <text class="stat-label">草稿</text>
       </view>
       <view class="stat-divider"></view>
@@ -81,8 +81,8 @@
         </view>
         <text class="empty-title">还没有发布过商品</text>
         <text class="empty-desc">把你的 AI 工具变成商品，让代码开始赚钱</text>
-        <view class="btn-primary mt" @tap="goAdd">
-          <text class="btn-icon">+</text>
+        <view class="mp-btn-primary mp-btn-mt" @tap="goAdd">
+          <text class="mp-btn-icon">+</text>
           <text>发布第一个商品</text>
         </view>
       </view>
@@ -166,10 +166,11 @@
         </view>
         <text class="page-info">{{ page }} / {{ totalPages }}</text>
         <view class="page-btn" :class="{ disabled: page >= totalPages }" @tap="changePage(page + 1)">
-          <text>下一页 →</text>
+          <text>下一页 -></text>
         </view>
       </view>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -179,6 +180,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { getProducts, deleteProduct, updateProduct } from '@/api/product'
 import { useAuthStore } from '@/store/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const authStore = useAuthStore()
 const list = ref([])
@@ -322,9 +324,6 @@ async function handleDelete(item) {
 }
 
 onShow(() => {
-  if (typeof uni !== 'undefined' && uni.showTabBar) {
-    uni.showTabBar({ animation: false })
-  }
   fetchList()
 })
 </script>
@@ -338,7 +337,7 @@ onShow(() => {
   overflow: hidden;
 }
 
-/* ============ 背景特效（去蓝调，纯黑+绿） ============ */
+/* ============ 背景特效 ============ */
 .orb-bg {
   position: fixed;
   inset: 0;
@@ -369,19 +368,19 @@ onShow(() => {
   50% { transform: translate(40rpx, -30rpx) scale(1.08); }
 }
 
-/* ============ Hero 头部 ============ */
-.hero {
+/* ============ Hero 头部（mp- 前缀避免全局冲突） ============ */
+.mp-hero {
   position: relative;
   z-index: 5;
-  padding: 80rpx 32rpx 48rpx;
+  padding: 48rpx 32rpx 32rpx;
   border-bottom: 1rpx solid var(--border);
 }
 
-.hero-inner {
-  max-width: 760rpx;
+.mp-hero-inner {
+  /* 不限宽，满宽显示 */
 }
 
-.hero-badge {
+.mp-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 12rpx;
@@ -392,54 +391,62 @@ onShow(() => {
   font-size: 22rpx;
   color: var(--accent);
   letter-spacing: 1rpx;
-  margin-bottom: 28rpx;
+  margin-bottom: 20rpx;
 }
 
-.dot {
+.mp-dot {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 12rpx var(--accent);
-  animation: dotPulse 2s ease-in-out infinite;
+  animation: mpDotPulse 2s ease-in-out infinite;
 }
-@keyframes dotPulse {
+@keyframes mpDotPulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
 
-.hero-title {
+.mp-hero-title {
   display: block;
-  font-size: 56rpx;
-  font-weight: 700;
+  font-size: 52rpx;
+  font-weight: 800;
   color: var(--text-0);
   line-height: 1.15;
-  letter-spacing: -1rpx;
-  margin-bottom: 20rpx;
+  letter-spacing: -2rpx;
+  margin-bottom: 12rpx;
 }
 
-.green {
-  color: var(--accent);
-  text-shadow: 0 0 24rpx rgba(0, 255, 136, 0.4);
+.mp-green {
+  background: linear-gradient(135deg, var(--accent), #5effc8, var(--accent));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: mpGradientShift 4s ease-in-out infinite;
 }
 
-.hero-sub {
+@keyframes mpGradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.mp-hero-sub {
   display: block;
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: var(--text-1);
-  line-height: 1.7;
-  max-width: 580rpx;
-  margin-bottom: 36rpx;
+  line-height: 1.6;
+  margin-bottom: 28rpx;
 }
 
-.hero-actions {
+.mp-hero-actions {
   display: flex;
   gap: 20rpx;
   flex-wrap: wrap;
 }
 
-/* ============ 按钮（终端风） ============ */
-.btn-primary {
+/* ============ 按钮 ============ */
+.mp-btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 10rpx;
@@ -454,21 +461,21 @@ onShow(() => {
   transition: transform 0.25s, box-shadow 0.25s;
 }
 
-.btn-primary:active {
+.mp-btn-primary:active {
   transform: translateY(-2rpx);
   box-shadow: 0 0 44rpx rgba(0, 255, 136, 0.5);
 }
 
-.btn-primary.mt {
+.mp-btn-mt {
   margin-top: 32rpx;
 }
 
-.btn-icon {
+.mp-btn-icon {
   font-size: 32rpx;
   font-weight: 700;
 }
 
-.btn-ghost {
+.mp-btn-ghost {
   display: inline-flex;
   align-items: center;
   height: 84rpx;
@@ -482,7 +489,7 @@ onShow(() => {
   transition: border-color 0.25s, color 0.25s;
 }
 
-.btn-ghost:active {
+.mp-btn-ghost:active {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -513,8 +520,8 @@ onShow(() => {
   letter-spacing: -1rpx;
 }
 
-.stat-num.green { color: var(--accent); }
-.stat-num.amber { color: var(--amber); }
+.stat-num.stat-green { color: var(--accent); }
+.stat-num.stat-amber { color: var(--amber); }
 
 .stat-label {
   font-size: 22rpx;
@@ -532,7 +539,7 @@ onShow(() => {
 .content {
   position: relative;
   z-index: 5;
-  padding: 40rpx 32rpx 120rpx;
+  padding: 40rpx 32rpx 260rpx;
 }
 
 /* ============ 筛选条 ============ */

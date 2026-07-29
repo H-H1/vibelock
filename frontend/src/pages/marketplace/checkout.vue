@@ -88,6 +88,7 @@
       <text class="empty-icon">😕</text>
       <text class="empty-title">商品不存在</text>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -98,6 +99,7 @@ import { getProductDetail } from '@/api/product'
 import { createOrder, payOrder } from '@/api/order'
 import BubbleBackground from '@/components/BubbleBackground.vue'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const product = ref(null)
 const loading = ref(true)
@@ -171,7 +173,7 @@ onLoad((options) => {
 .page {
   min-height: 100vh;
   background: var(--bg-0);
-  padding-bottom: 140rpx;
+  padding-bottom: 280rpx;
   position: relative;
   overflow: hidden;
 }

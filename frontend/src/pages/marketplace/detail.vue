@@ -101,6 +101,7 @@
       <text class="empty-icon">😕</text>
       <text class="empty-title">商品不存在</text>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -111,6 +112,7 @@ import { getProductDetail } from '@/api/product'
 import { requireAuth } from '@/utils/auth'
 import BubbleBackground from '@/components/BubbleBackground.vue'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const product = ref(null)
 const packages = ref([])
@@ -163,7 +165,7 @@ onLoad((options) => {
 .page {
   min-height: 100vh;
   background: var(--bg-0);
-  padding-bottom: 140rpx;
+  padding-bottom: 280rpx;
   position: relative;
   overflow: hidden;
 }

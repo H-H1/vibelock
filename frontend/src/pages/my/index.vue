@@ -78,6 +78,7 @@
         <view class="guest-entry" @tap="goLogin">🛒 逛商城</view>
       </view>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -86,6 +87,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/store/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const authStore = useAuthStore()
 const loggingOut = ref(false)
@@ -97,10 +99,6 @@ const avatarInitial = computed(() => {
 
 // 每次进入页面刷新用户信息
 onShow(() => {
-  // 官网页面切换过来时 tabBar 可能仍是隐藏状态，强制显示
-  if (typeof uni !== 'undefined' && uni.showTabBar) {
-    uni.showTabBar({ animation: false })
-  }
   if (authStore.isLoggedIn) {
     authStore.fetchMe()
   }
@@ -145,7 +143,7 @@ function todo() {
 <style scoped>
 .page {
   min-height: 100vh;
-  padding: 32rpx;
+  padding: 32rpx 32rpx 140rpx;
   background: var(--bg-0);
 }
 

@@ -10,11 +10,11 @@
     </view>
 
     <!-- Hero 头部 -->
-    <view class="hero">
-      <view class="hero-inner">
-        <view class="hero-badge"><view class="dot"></view>{{ isEdit ? '编辑商品' : '发布新商品' }}</view>
-        <text class="hero-title">{{ isEdit ? '编辑<text class="green"> 商品</text>' : '发布新<text class="green"> 商品</text>' }}</text>
-        <text class="hero-sub">{{ isEdit ? '修改商品信息、价格与授权策略' : '把你的 AI 工具变成可销售的商品，配置价格和授权方案' }}</text>
+    <view class="mp-hero">
+      <view class="mp-hero-inner">
+        <view class="mp-hero-badge"><view class="mp-dot"></view>{{ isEdit ? '编辑商品' : '发布新商品' }}</view>
+        <text class="mp-hero-title">{{ isEdit ? '编辑<text class="mp-green"> 商品</text>' : '发布新<text class="mp-green"> 商品</text>' }}</text>
+        <text class="mp-hero-sub">{{ isEdit ? '修改商品信息、价格与授权策略' : '把你的 AI 工具变成可销售的商品，配置价格和授权方案' }}</text>
       </view>
     </view>
 
@@ -226,15 +226,16 @@
 
       <!-- 操作栏 -->
       <view class="action-bar">
-        <view class="btn-ghost" @tap="goBack">
+        <view class="mp-btn-ghost" @tap="goBack">
           <text>取消</text>
         </view>
-        <view class="btn-primary" :class="{ disabled: submitting }" @tap="handleSubmit">
+        <view class="mp-btn-primary" :class="{ disabled: submitting }" @tap="handleSubmit">
           <text v-if="submitting" class="loader-sm"></text>
           <text>{{ isEdit ? '保存修改' : '发布商品' }}</text>
         </view>
       </view>
     </view>
+    <MobileTabbar />
   </view>
 </template>
 
@@ -243,6 +244,7 @@ import { ref, reactive } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { createProduct, updateProduct, getProductDetail } from '@/api/product'
 import ThemeFab from '@/components/ThemeFab.vue'
+import MobileTabbar from '@/components/MobileTabbar.vue'
 
 const isEdit = ref(false)
 const loading = ref(false)
@@ -452,19 +454,19 @@ onLoad((options) => {
   50% { transform: translate(40rpx, -30rpx) scale(1.08); }
 }
 
-/* ============ Hero ============ */
-.hero {
+/* ============ Hero（mp- 前缀避免全局冲突） ============ */
+.mp-hero {
   position: relative;
   z-index: 5;
-  padding: 80rpx 32rpx 40rpx;
+  padding: 48rpx 32rpx 32rpx;
   border-bottom: 1rpx solid var(--border);
 }
 
-.hero-inner {
-  max-width: 760rpx;
+.mp-hero-inner {
+  /* 不限宽 */
 }
 
-.hero-badge {
+.mp-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 12rpx;
@@ -475,50 +477,58 @@ onLoad((options) => {
   font-size: 22rpx;
   color: var(--accent);
   letter-spacing: 1rpx;
-  margin-bottom: 24rpx;
+  margin-bottom: 20rpx;
 }
 
-.dot {
+.mp-dot {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 12rpx var(--accent);
-  animation: dotPulse 2s ease-in-out infinite;
+  animation: mpDotPulse 2s ease-in-out infinite;
 }
-@keyframes dotPulse {
+@keyframes mpDotPulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
 
-.hero-title {
+.mp-hero-title {
   display: block;
   font-size: 52rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-0);
   line-height: 1.15;
-  letter-spacing: -1rpx;
-  margin-bottom: 18rpx;
+  letter-spacing: -2rpx;
+  margin-bottom: 12rpx;
 }
 
-.green {
-  color: var(--accent);
-  text-shadow: 0 0 24rpx rgba(0, 255, 136, 0.4);
+.mp-green {
+  background: linear-gradient(135deg, var(--accent), #5effc8, var(--accent));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: mpGradientShift 4s ease-in-out infinite;
 }
 
-.hero-sub {
+@keyframes mpGradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.mp-hero-sub {
   display: block;
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: var(--text-1);
-  line-height: 1.7;
-  max-width: 580rpx;
+  line-height: 1.6;
 }
 
 /* ============ 内容区 ============ */
 .content {
   position: relative;
   z-index: 5;
-  padding: 40rpx 32rpx 200rpx;
+  padding: 40rpx 32rpx 340rpx;
 }
 
 /* 区块眉标 */
@@ -831,7 +841,7 @@ onLoad((options) => {
   z-index: 100;
 }
 
-.btn-ghost {
+.mp-btn-ghost {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -845,7 +855,7 @@ onLoad((options) => {
   font-weight: 600;
 }
 
-.btn-primary {
+.mp-btn-primary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -860,11 +870,11 @@ onLoad((options) => {
   box-shadow: 0 0 26rpx rgba(0, 255, 136, 0.28);
 }
 
-.btn-primary.disabled {
+.mp-btn-primary.disabled {
   opacity: 0.6;
 }
 
-.btn-primary:active {
+.mp-btn-primary:active {
   transform: translateY(-2rpx);
 }
 
