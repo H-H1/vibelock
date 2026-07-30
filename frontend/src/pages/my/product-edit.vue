@@ -13,7 +13,7 @@
     <view class="mp-hero">
       <view class="mp-hero-inner">
         <view class="mp-hero-badge"><view class="mp-dot"></view>{{ isEdit ? '编辑商品' : '发布新商品' }}</view>
-        <text class="mp-hero-title">{{ isEdit ? '编辑<text class="mp-green"> 商品</text>' : '发布新<text class="mp-green"> 商品</text>' }}</text>
+        <text class="mp-hero-title">{{ isEdit ? '编辑 ' : '发布新 ' }}<text class="mp-green">商品</text></text>
         <text class="mp-hero-sub">{{ isEdit ? '修改商品信息、价格与授权策略' : '把你的 AI 工具变成可销售的商品，配置价格和授权方案' }}</text>
       </view>
     </view>

@@ -26,7 +26,13 @@ let isRedirectingToLogin = false
 export function request({ url, method = 'GET', data, auth = true }) {
   return new Promise((resolve, reject) => {
     const header = { 'Content-Type': 'application/json' }
-    const token = uni.getStorageSync('token')
+    let token = ''
+    try { token = uni.getStorageSync('token') || '' } catch (e) { /* ignore */ }
+    // #ifdef H5
+    if (!token && typeof localStorage !== 'undefined') {
+      token = localStorage.getItem('vibelock_token') || ''
+    }
+    // #endif
     if (auth && token) {
       header.Authorization = `Bearer ${token}`
     }
@@ -39,9 +45,15 @@ export function request({ url, method = 'GET', data, auth = true }) {
       timeout: 10000,
       success: (res) => {
         if (res.statusCode === 401) {
-          // JWT 无效或过期：清除登录态，reLaunch 清空页面栈跳转登录页
+          // JWT 无效或过期：双端清除登录态
           uni.removeStorageSync('token')
           uni.removeStorageSync('user')
+          // #ifdef H5
+          if (typeof localStorage !== 'undefined') {
+            localStorage.removeItem('vibelock_token')
+            localStorage.removeItem('vibelock_user')
+          }
+          // #endif
           if (!isRedirectingToLogin) {
             isRedirectingToLogin = true
             uni.reLaunch({

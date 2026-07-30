@@ -214,31 +214,39 @@ function todo() {
   color: var(--text-1);
 }
 
-/* 快捷入口网格 */
+/* 快捷入口 — 移动端竖排列表，PC 端横向网格 */
 .quick-grid {
-  display: flex;
   background: var(--bg-1);
   border: 1rpx solid var(--border);
   border-radius: 24rpx;
-  padding: 28rpx 0;
+  padding: 12rpx 0;
   margin-bottom: 24rpx;
+  overflow: hidden;
 }
 
 .quick-item {
-  flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12rpx;
+  gap: 20rpx;
+  padding: 28rpx 32rpx;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.quick-item:last-child {
+  border-bottom: none;
 }
 
 .quick-icon {
-  font-size: 48rpx;
+  font-size: 40rpx;
+  width: 52rpx;
+  text-align: center;
+  flex-shrink: 0;
 }
 
 .quick-text {
-  font-size: 40rpx;
-  color: var(--text-1);
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-0);
 }
 
 .menu-list {

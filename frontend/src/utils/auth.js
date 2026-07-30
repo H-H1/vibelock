@@ -7,7 +7,13 @@
  * @returns {boolean} 是否已登录
  */
 export function requireAuth(redirect) {
-  const token = uni.getStorageSync('token')
+  let token = ''
+  try { token = uni.getStorageSync('token') || '' } catch (e) { /* ignore */ }
+  // #ifdef H5
+  if (!token && typeof localStorage !== 'undefined') {
+    token = localStorage.getItem('vibelock_token') || ''
+  }
+  // #endif
   if (!token) {
     const url = redirect
       ? `/pages/auth/login?redirect=${encodeURIComponent(redirect)}`
