@@ -77,7 +77,7 @@ function selectMode(mode) {
 /* 触发按钮 */
 .trigger {
   width: 64rpx;
-  height: 64rpx;
+  height: 62rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -86,6 +86,7 @@ function selectMode(mode) {
   border-radius: 14rpx;
   cursor: pointer;
   transition: border-color 0.25s;
+  margin-top: -10rpx; 
 }
 
 .trigger:active {

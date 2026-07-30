@@ -7,17 +7,20 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/vibelock/vibelock-backend/internal/merchant"
 	"github.com/vibelock/vibelock-backend/pkg/response"
 )
 
 // Handler 商品 HTTP 处理器
 type Handler struct {
-	svc *Service
+	svc         *Service
+	merchantSvc *merchant.Service
 }
 
 // NewHandler 创建处理器
-func NewHandler(svc *Service) *Handler {
-	return &Handler{svc: svc}
+// merchantSvc 用于发布商品前校验商家身份
+func NewHandler(svc *Service, merchantSvc *merchant.Service) *Handler {
+	return &Handler{svc: svc, merchantSvc: merchantSvc}
 }
 
 // RegisterRoutes 注册路由
@@ -32,7 +35,7 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, authMiddleware gin.Handler
 		prod.DELETE("/:id", authMiddleware, h.Delete) // 删除商品（需登录）
 
 		// 安装包
-		prod.GET("/:id/packages", h.ListPackages)                // 安装包列表
+		prod.GET("/:id/packages", h.ListPackages)                   // 安装包列表
 		prod.POST("/:id/packages", authMiddleware, h.UploadPackage) // 上传安装包（需登录）
 	}
 }
@@ -84,8 +87,21 @@ func (h *Handler) Detail(c *gin.Context) {
 
 // Create 发布商品
 // POST /api/v1/products
+// 业务规则：仅商家可发布商品，普通用户调用会被拒绝（前端通过入驻流程引导付费）
 func (h *Handler) Create(c *gin.Context) {
 	merchantSeasonID := c.GetString("userSeasonID")
+
+	// 商家身份校验：未入驻用户拒绝发布，引导走入驻付费流程
+	isM, err := h.merchantSvc.IsMerchant(merchantSeasonID)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, response.CodeInternalError, "商家身份校验失败")
+		return
+	}
+	if !isM {
+		response.Error(c, http.StatusForbidden, response.CodeForbidden, "非商家用户，请先完成商家入驻")
+		return
+	}
+
 	var params CreateProductParams
 	if err := c.ShouldBindJSON(&params); err != nil {
 		response.Error(c, http.StatusBadRequest, response.CodeBadRequest, "参数错误："+err.Error())

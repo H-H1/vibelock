@@ -40,6 +40,11 @@
       </view>
       <view class="stat-divider"></view>
       <view class="stat-item">
+        <text class="stat-num stat-pending">{{ stats.pending }}</text>
+        <text class="stat-label">待审核</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
         <text class="stat-num stat-amber">{{ stats.draft }}</text>
         <text class="stat-label">草稿</text>
       </view>
@@ -139,10 +144,19 @@
                 </view>
               </view>
 
+              <!-- 审核失败原因（草稿 + 有审核意见） -->
+              <view v-if="item.status === 0 && item.review_remark" class="review-reject-box">
+                <view class="reject-header">
+                  <text class="reject-icon">⚠</text>
+                  <text class="reject-title">审核未通过</text>
+                </view>
+                <text class="reject-reason">{{ item.review_remark }}</text>
+              </view>
+
               <!-- 操作 -->
               <view class="card-actions">
-                <view v-if="item.status !== 2" class="act-btn primary" @tap.stop="handlePublish(item)">
-                  <text>上架</text>
+                <view v-if="item.status !== 2 && item.status !== 1" class="act-btn primary" @tap.stop="handlePublish(item)">
+                  <text>提交审核</text>
                 </view>
                 <view v-if="item.status === 2" class="act-btn" @tap.stop="handleUnpublish(item)">
                   <text>下架</text>
@@ -190,11 +204,12 @@ const pageSize = 10
 const loading = ref(false)
 const activeStatus = ref('')
 
-const stats = reactive({ total: 0, published: 0, draft: 0, sales: 0 })
+const stats = reactive({ total: 0, published: 0, pending: 0, draft: 0, sales: 0 })
 
 const tabs = computed(() => [
   { label: '全部', value: '', count: stats.total },
   { label: '已上架', value: '2', count: stats.published },
+  { label: '待审核', value: '1', count: stats.pending },
   { label: '草稿', value: '0', count: stats.draft },
   { label: '已下架', value: '3' }
 ])
@@ -253,6 +268,7 @@ async function fetchList() {
     stats.total = total.value
     stats.sales = list.value.reduce((s, i) => s + (i.sales_count || 0), 0)
     stats.published = list.value.filter(i => i.status === 2).length
+    stats.pending = list.value.filter(i => i.status === 1).length
     stats.draft = list.value.filter(i => i.status === 0).length
   } catch (err) {
     uni.showToast({ title: err?.message || '加载失败', icon: 'none' })
@@ -288,7 +304,7 @@ function goMarketplace() {
 async function handlePublish(item) {
   try {
     await updateProduct(item.season_id, { status: 2 })
-    uni.showToast({ title: '已上架', icon: 'success' })
+    uni.showToast({ title: '已提交审核', icon: 'success' })
     fetchList()
   } catch (err) {
     uni.showToast({ title: err?.message || '上架失败', icon: 'none' })
@@ -536,6 +552,7 @@ onShow(() => {
 
 .stat-num.stat-green { color: var(--accent); }
 .stat-num.stat-amber { color: var(--amber); }
+.stat-num.stat-pending { color: #ffa500; }
 
 .stat-label {
   font-size: 22rpx;
@@ -864,6 +881,38 @@ onShow(() => {
 .stat-val.price {
   color: var(--accent);
   font-size: 30rpx;
+}
+
+/* 审核失败原因 */
+.review-reject-box {
+  padding: 16rpx;
+  background: rgba(255, 51, 102, 0.07);
+  border: 1rpx solid rgba(255, 51, 102, 0.18);
+  border-radius: 10rpx;
+  margin-top: 14rpx;
+}
+
+.reject-header {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.reject-icon {
+  font-size: 22rpx;
+}
+
+.reject-title {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.reject-reason {
+  font-size: 22rpx;
+  color: var(--text-1);
+  line-height: 1.5;
 }
 
 /* 操作按钮 */

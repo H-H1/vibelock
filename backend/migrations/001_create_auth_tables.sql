@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
   season          VARCHAR(2)   NOT NULL DEFAULT 's1',
   season_id       VARCHAR(32)  NOT NULL,
   username        VARCHAR(32),
+  is_admin        BOOLEAN      DEFAULT FALSE,
   email           VARCHAR(100),
   country_code    VARCHAR(8)   DEFAULT '+86',
   phone           VARCHAR(20),

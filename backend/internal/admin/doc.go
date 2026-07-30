@@ -1,7 +1,5 @@
-// Package admin - 平台后台模块
-// 负责：用户管理、商品审核、订单管理、平台报表、系统配置
-// 提供：GET /admin/users, GET /admin/orders, GET /admin/reports, PUT /admin/config
-// 依赖：所有模块
+// Package admin - 平台后台模块（黄延中）
+// 负责：商品发布审核（待审核列表、通过/拒绝）
+// 提供：GET /admin/products, POST /admin/products/:id/review
+// 依赖：product 模块（商品模型与状态常量）
 package admin
-
-// TODO: 黄延中 - Day 8-9 实现

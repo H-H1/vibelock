@@ -45,6 +45,23 @@
       </view>
     </view>
 
+    <!-- 管理员后台（仅管理员可见） -->
+    <view v-if="isAdmin" class="sidebar-group">
+      <text v-if="!collapsed" class="group-title">// 管理员</text>
+      <view
+        v-for="item in adminNav"
+        :key="item.key"
+        class="nav-item"
+        :class="{ active: current === item.key }"
+        :title="item.label"
+        @tap="go(item)"
+      >
+        <text class="nav-icon">{{ item.icon }}</text>
+        <text v-if="!collapsed" class="nav-text">{{ item.label }}</text>
+        <view v-if="!collapsed && current === item.key" class="nav-active-dot"></view>
+      </view>
+    </view>
+
     <!-- 底部：用户信息 / 登录入口 -->
     <view class="sidebar-footer">
       <view v-if="isLoggedIn" class="user-mini">
@@ -69,6 +86,7 @@ import { useAuthStore } from '@/store/auth'
 const authStore = useAuthStore()
 
 const isLoggedIn = computed(() => authStore.isLoggedIn)
+const isAdmin = computed(() => !!(authStore.user?.is_admin))
 const nickname = computed(() => authStore.user?.profile?.nickname || authStore.user?.username || '用户')
 const avatarInitial = computed(() => {
   const name = authStore.user?.profile?.nickname || authStore.user?.username || ''
@@ -108,6 +126,7 @@ const current = computed(() => {
   const path = window.location.pathname
   if (path.includes('/pages/marketplace')) return 'marketplace'
   if (path.includes('/pages/courses')) return 'courses'
+  if (path.includes('/pages/admin/review')) return 'admin-review'
   if (path.includes('/pages/my/orders')) return 'orders'
   if (path.includes('/pages/my/products')) return 'products'
   if (path.includes('/pages/my/product-edit')) return 'product-edit'
@@ -127,6 +146,10 @@ const userNav = [
   { key: 'orders', label: '我的订单', icon: '📦', path: '/pages/my/orders', isTab: false },
   { key: 'products', label: '我发布的商品', icon: '🏷️', path: '/pages/my/products', isTab: false },
   { key: 'product-edit', label: '发布新商品', icon: '➕', path: '/pages/my/product-edit', isTab: false }
+]
+
+const adminNav = [
+  { key: 'admin-review', label: '商品审核', icon: '🛡️', path: '/pages/admin/review', isTab: false }
 ]
 
 function go(item) {

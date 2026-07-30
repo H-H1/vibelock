@@ -150,3 +150,9 @@ data/*
 # 包含敏感信息的配置文件 (示例)
 backend/config/config.local.yaml
 backend/config/config.prod.yaml
+# 或者精确忽略这个文件名（带数字后缀）
+# 忽略所有以 __debug_bin 开头的 .exe 文件
+__debug_bin*.exe
+
+# 或者精确忽略这个文件名（带数字后缀）
+__debug_bin.exe*

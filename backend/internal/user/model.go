@@ -32,6 +32,7 @@ type User struct {
 	Phone        *string    `gorm:"column:phone;type:varchar(20);uniqueIndex:uk_users_phone" json:"phone,omitempty"`
 	PasswordHash string     `gorm:"column:password_hash;type:varchar(255);not null" json:"-"`
 	Status       int8       `gorm:"column:status;type:smallint;not null;default:0" json:"status"`
+	IsAdmin      bool       `gorm:"column:is_admin;type:boolean;not null;default:false" json:"is_admin"` // 平台管理员（可进入商品审核后台）
 	RegisterIP   string     `gorm:"column:register_ip;type:varchar(45)" json:"-"`
 	RegisterAt   time.Time  `gorm:"column:register_at;type:timestamp(3);not null" json:"register_at"`
 	LastLoginAt  *time.Time `gorm:"column:last_login_at;type:timestamp(3)" json:"last_login_at,omitempty"`

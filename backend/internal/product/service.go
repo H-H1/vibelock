@@ -213,7 +213,15 @@ func (s *Service) UpdateProduct(seasonID, merchantSeasonID string, p *UpdateProd
 		updates["renewal_price"] = *p.RenewalPrice
 	}
 	if p.Status != nil {
-		updates["status"] = *p.Status
+		// 商家不能直接设为已上架（StatusPublished=2），必须走管理员审核
+		// 允许的状态变更：草稿(0)<->待审核(1)、已上架(2)->已下架(3)、已下架(3)->待审核(1) 重新申请
+		// 即商家提交 status=2 视为"申请上架"，自动转为待审核(1)
+		newStatus := *p.Status
+		if newStatus == StatusPublished {
+			// 重新上架（从已下架）或首次上架，统一进入待审核
+			newStatus = StatusPendingReview
+		}
+		updates["status"] = newStatus
 	}
 	if p.SortWeight != nil {
 		updates["sort_weight"] = *p.SortWeight

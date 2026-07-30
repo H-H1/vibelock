@@ -236,6 +236,13 @@
       </view>
     </view>
     <MarketplaceSidebar />
+
+    <!-- 商家身份校验弹窗：非商家用户进入时弹出 ¥99 入驻引导 -->
+    <MerchantGuardModal
+      :visible="guardVisible"
+      @close="onGuardClose"
+      @paid="onGuardPaid"
+    />
   </view>
 </template>
 
@@ -243,13 +250,19 @@
 import { ref, reactive } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { createProduct, updateProduct, getProductDetail } from '@/api/product'
+import { getMerchantStatus } from '@/api/merchant'
 import ThemeFab from '@/components/ThemeFab.vue'
 import MarketplaceSidebar from '@/components/MarketplaceSidebar.vue'
+import MerchantGuardModal from '@/components/MerchantGuardModal.vue'
 
 const isEdit = ref(false)
 const loading = ref(false)
 const submitting = ref(false)
 const editId = ref('')
+
+// 商家身份校验
+const guardVisible = ref(false)
+const isMerchant = ref(false)
 
 const form = reactive({
   name: '',
@@ -405,13 +418,50 @@ function goBack() {
   uni.navigateBack()
 }
 
-onLoad((options) => {
+onLoad(async (options) => {
+  // 1. 先校验商家身份（非商家弹入驻引导）
+  await checkMerchant()
+
+  // 2. 编辑模式：拉取商品详情
   if (options?.id) {
     isEdit.value = true
     editId.value = options.id
     fetchDetail()
   }
 })
+
+// 商家身份校验：非商家弹出入驻弹窗
+async function checkMerchant() {
+  loading.value = true
+  try {
+    const res = await getMerchantStatus()
+    const m = res.data?.merchant || {}
+    isMerchant.value = !!m.is_merchant
+    if (!isMerchant.value) {
+      // 非商家：弹出入驻引导
+      guardVisible.value = true
+    }
+  } catch (e) {
+    // 静默失败，后续提交时后端会再次拦截
+  } finally {
+    loading.value = false
+  }
+}
+
+// 入驻弹窗关闭：非商家直接返回上一页，不允许停留
+function onGuardClose() {
+  guardVisible.value = false
+  if (!isMerchant.value) {
+    uni.navigateBack()
+  }
+}
+
+// 入驻支付成功：标记为商家，允许发布商品
+function onGuardPaid() {
+  isMerchant.value = true
+  guardVisible.value = false
+  uni.showToast({ title: '已开通商家身份，可发布商品', icon: 'none' })
+}
 </script>
 
 <style scoped>

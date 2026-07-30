@@ -52,6 +52,10 @@
       "style": { "navigationBarTitleText": "发布商品" }
     },
     {
+      "path": "pages/admin/review",
+      "style": { "navigationBarTitleText": "商品审核" }
+    },
+    {
       "path": "pages/auth/login",
       "style": { "navigationBarTitleText": "登录" }
     }

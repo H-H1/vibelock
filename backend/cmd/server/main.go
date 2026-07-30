@@ -6,7 +6,9 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/vibelock/vibelock-backend/internal/admin"
 	"github.com/vibelock/vibelock-backend/internal/auth"
+	"github.com/vibelock/vibelock-backend/internal/merchant"
 	"github.com/vibelock/vibelock-backend/internal/middleware"
 	"github.com/vibelock/vibelock-backend/internal/order"
 	"github.com/vibelock/vibelock-backend/internal/payment"
@@ -39,7 +41,7 @@ func main() {
 	defer rdb.Close()
 	log.Printf("Redis connected: %s:%s", cfg.Redis.Host, cfg.Redis.Port)
 
-	// 3. 自动迁移表结构（等价于 migrations/001 + 002）
+	// 3. 自动迁移表结构（等价于 migrations/001 + 002 + 003 + 004）
 	if err := gormDB.AutoMigrate(
 		&user.User{},
 		&user.Profile{},
@@ -48,8 +50,12 @@ func main() {
 		&user.VerificationCode{},
 		&product.Product{},
 		&product.ProductPackage{},
+		&product.ReviewLog{},
 		&order.Order{},
 		&payment.Payment{},
+		&merchant.Merchant{},
+		&merchant.Subscription{},
+		&merchant.Plan{},
 	); err != nil {
 		log.Fatalf("AutoMigrate failed: %v", err)
 	}
@@ -66,9 +72,19 @@ func main() {
 	paymentSvc := payment.NewService(gormDB)
 	orderSvc := order.NewService(gormDB, productSvc, paymentSvc)
 
-	productHandler := product.NewHandler(productSvc)
+	// 商家入驻服务（product handler 发布商品前需校验商家身份）
+	merchantSvc := merchant.NewService(gormDB)
+	// 初始化 4 档套餐数据（幂等，已存在则跳过）
+	if err := merchantSvc.SeedPlans(); err != nil {
+		log.Printf("Seed merchant plans failed: %v", err)
+	}
+
+	productHandler := product.NewHandler(productSvc, merchantSvc)
 	orderHandler := order.NewHandler(orderSvc)
 	paymentHandler := payment.NewHandler(paymentSvc)
+	merchantHandler := merchant.NewHandler(merchantSvc)
+	adminSvc := admin.NewService(gormDB)
+	adminHandler := admin.NewHandler(adminSvc)
 
 	r := gin.Default()
 
@@ -88,6 +104,8 @@ func main() {
 		productHandler.RegisterRoutes(v1, jwtMiddleware)
 		orderHandler.RegisterRoutes(v1, jwtMiddleware)
 		paymentHandler.RegisterRoutes(v1, jwtMiddleware)
+		merchantHandler.RegisterRoutes(v1, jwtMiddleware)
+		adminHandler.RegisterRoutes(v1, middleware.AdminAuth(authSvc))
 	}
 
 	port := ":" + cfg.Server.Port
