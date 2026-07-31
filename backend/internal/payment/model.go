@@ -32,7 +32,7 @@ type Payment struct {
 	Season           string     `gorm:"column:season;type:varchar(2);not null;default:s1" json:"season"`
 	SeasonID         string     `gorm:"column:season_id;type:varchar(32);uniqueIndex" json:"season_id"`
 	OrderSeasonID    string     `gorm:"column:order_season_id;type:varchar(32);not null;index" json:"order_season_id"`
-	BuyerSeasonID    string     `gorm:"column:buyer_season_id;type:varchar(32);not null;index" json:"buyer_season_id"`
+	UserSeasonID     string     `gorm:"column:user_season_id;type:varchar(32);not null;index" json:"user_season_id"` // 支付用户
 	MerchantSeasonID string     `gorm:"column:merchant_season_id;type:varchar(32);not null;index" json:"merchant_season_id"`
 	Amount           float64    `gorm:"column:amount;type:decimal(12,2);not null" json:"amount"`
 	Method           string     `gorm:"column:method;type:varchar(20);not null;default:wechat" json:"method"`

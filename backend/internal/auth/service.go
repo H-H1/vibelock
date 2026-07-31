@@ -176,6 +176,7 @@ func (s *Service) recordLog(userID *string, identifier, ip, userAgent string, lo
 	log := user.LoginLog{
 		UUID:            utils.GenID(),
 		SeasonID:        userID,
+		UserSeasonID:    userID,
 		LoginType:       loginType,
 		UsernameOrPhone: identifier,
 		IP:              ip,

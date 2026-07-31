@@ -51,6 +51,7 @@ type CreateProductParams struct {
 	LicenseDurationDays *int     `json:"license_duration_days"`
 	MaxDevices          int      `json:"max_devices"`
 	RenewalPrice        *float64 `json:"renewal_price"`
+	Status              *int8    `json:"status"` // 0=草稿 1=提交审核；不传默认草稿，传 2 降级为 1
 }
 
 // CreateProduct 发布商品
@@ -67,11 +68,22 @@ func (s *Service) CreateProduct(merchantSeasonID string, p *CreateProductParams)
 
 	uuid, seasonID := genSeasonID()
 	now := time.Now()
+
+	// 新建商品状态：不传默认草稿，传 2 降级为待审核
+	var status int8 = StatusDraft
+	if p.Status != nil {
+		if *p.Status == StatusPublished {
+			status = StatusPendingReview
+		} else if *p.Status > StatusDraft {
+			status = *p.Status
+		}
+	}
+
 	product := &Product{
 		UUID:                uuid,
 		Season:              SeasonDefault,
 		SeasonID:            seasonID,
-		MerchantSeasonID:    merchantSeasonID,
+		UserSeasonID:        merchantSeasonID,
 		Name:                p.Name,
 		Subtitle:            p.Subtitle,
 		Description:         p.Description,
@@ -83,7 +95,7 @@ func (s *Service) CreateProduct(merchantSeasonID string, p *CreateProductParams)
 		LicenseDurationDays: p.LicenseDurationDays,
 		MaxDevices:          p.MaxDevices,
 		RenewalPrice:        p.RenewalPrice,
-		Status:              StatusDraft,
+		Status:              status,
 		CreatedAt:           now,
 	}
 	if err := s.db.Create(product).Error; err != nil {
@@ -109,7 +121,7 @@ func (s *Service) GetProductBySeasonID(seasonID string) (*Product, error) {
 type ListProductsParams struct {
 	Keyword  string
 	Category string
-	Merchant string // 按 merchant_season_id 过滤
+	Merchant string // 按 user_season_id 过滤（我发布的商品）
 	Status   *int8  // 默认只查已上架
 	Page     int
 	PageSize int
@@ -137,9 +149,11 @@ func (s *Service) ListProducts(p *ListProductsParams) ([]Product, int64, error) 
 	}
 	if p.Status != nil {
 		q = q.Where("status = ?", *p.Status)
-	} else {
+	} else if p.Merchant == "" {
+		// 公开商城列表：不传 status 默认只查已上架
 		q = q.Where("status = ?", StatusPublished)
 	}
+	// merchant 已指定时（"我发布的商品"），不限制 status，允许商家看到全部状态
 
 	var total int64
 	q.Count(&total)
@@ -149,6 +163,43 @@ func (s *Service) ListProducts(p *ListProductsParams) ([]Product, int64, error) 
 	err := q.Order("sort_weight DESC, created_at DESC").
 		Offset(offset).Limit(p.PageSize).Find(&list).Error
 	return list, total, err
+}
+
+// ProductStats 商品状态统计
+type ProductStats struct {
+	Total     int64 `json:"total"`
+	Draft     int64 `json:"draft"`
+	Pending   int64 `json:"pending"`
+	Published int64 `json:"published"`
+}
+
+// GetProductStats 按用户统计各状态商品数量
+func (s *Service) GetProductStats(userSeasonID string) (*ProductStats, error) {
+	var stats ProductStats
+	type row struct {
+		Status int8
+		Count  int64
+	}
+	var rows []row
+	err := s.db.Model(&Product{}).
+		Select("status, COUNT(*) as count").
+		Where("user_season_id = ?", userSeasonID).
+		Group("status").Find(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		stats.Total += r.Count
+		switch r.Status {
+		case StatusDraft:
+			stats.Draft = r.Count
+		case StatusPendingReview:
+			stats.Pending = r.Count
+		case StatusPublished:
+			stats.Published = r.Count
+		}
+	}
+	return &stats, nil
 }
 
 // UpdateProductParams 更新商品参数
@@ -174,7 +225,7 @@ func (s *Service) UpdateProduct(seasonID, merchantSeasonID string, p *UpdateProd
 	if err != nil {
 		return nil, err
 	}
-	if product.MerchantSeasonID != merchantSeasonID {
+	if product.UserSeasonID != merchantSeasonID {
 		return nil, ErrNoPermission
 	}
 
@@ -245,7 +296,7 @@ func (s *Service) DeleteProduct(seasonID, merchantSeasonID string) error {
 	if err != nil {
 		return err
 	}
-	if product.MerchantSeasonID != merchantSeasonID {
+	if product.UserSeasonID != merchantSeasonID {
 		return ErrNoPermission
 	}
 	return s.db.Delete(product).Error
@@ -271,7 +322,7 @@ func (s *Service) CreatePackage(merchantSeasonID string, p *CreatePackageParams)
 	if err != nil {
 		return nil, err
 	}
-	if product.MerchantSeasonID != merchantSeasonID {
+	if product.UserSeasonID != merchantSeasonID {
 		return nil, ErrNoPermission
 	}
 	if strings.TrimSpace(p.Version) == "" {
@@ -289,6 +340,7 @@ func (s *Service) CreatePackage(merchantSeasonID string, p *CreatePackageParams)
 		Season:          SeasonDefault,
 		SeasonID:        seasonID,
 		ProductSeasonID: p.ProductSeasonID,
+		UserSeasonID:    product.UserSeasonID,
 		Version:         p.Version,
 		FilePath:        p.FilePath,
 		FileSize:        p.FileSize,

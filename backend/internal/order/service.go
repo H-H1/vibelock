@@ -103,8 +103,8 @@ func (s *Service) CreateOrder(buyerSeasonID string, p *CreateOrderParams) (*Orde
 		Season:              SeasonDefault,
 		SeasonID:            seasonID,
 		ProductSeasonID:     prod.SeasonID,
-		MerchantSeasonID:    prod.MerchantSeasonID,
-		BuyerSeasonID:       buyerSeasonID,
+		MerchantSeasonID:    prod.UserSeasonID,
+		UserSeasonID:        buyerSeasonID,
 		ProductName:         prod.Name,
 		ProductCover:        prod.CoverImage,
 		UnitPrice:           prod.Price,
@@ -116,7 +116,6 @@ func (s *Service) CreateOrder(buyerSeasonID string, p *CreateOrderParams) (*Orde
 		Status:              StatusPending,
 		CreatedAt:           now,
 	}
-
 	if err := s.db.Create(order).Error; err != nil {
 		return nil, fmt.Errorf("创建订单失败: %w", err)
 	}
@@ -138,7 +137,7 @@ func (s *Service) GetOrderBySeasonID(seasonID string) (*Order, error) {
 
 // ListOrdersParams 列表查询参数
 type ListOrdersParams struct {
-	BuyerSeasonID    string
+	UserSeasonID     string
 	MerchantSeasonID string
 	Status           *int8
 	Page             int
@@ -155,8 +154,8 @@ func (s *Service) ListOrders(p *ListOrdersParams) ([]Order, int64, error) {
 	}
 
 	q := s.db.Model(&Order{})
-	if p.BuyerSeasonID != "" {
-		q = q.Where("buyer_season_id = ?", p.BuyerSeasonID)
+	if p.UserSeasonID != "" {
+		q = q.Where("user_season_id = ?", p.UserSeasonID)
 	}
 	if p.MerchantSeasonID != "" {
 		q = q.Where("merchant_season_id = ?", p.MerchantSeasonID)
@@ -181,7 +180,7 @@ func (s *Service) PayOrder(orderSeasonID, buyerSeasonID string, method string) (
 	if err != nil {
 		return nil, err
 	}
-	if order.BuyerSeasonID != buyerSeasonID {
+	if order.UserSeasonID != buyerSeasonID {
 		return nil, ErrNoPermission
 	}
 	if order.Status != StatusPending {
@@ -195,7 +194,7 @@ func (s *Service) PayOrder(orderSeasonID, buyerSeasonID string, method string) (
 	// 1. 创建支付记录并模拟微信支付成功
 	_, err = s.paymentSvc.SimulateWeChatPay(
 		order.SeasonID,
-		order.BuyerSeasonID,
+		order.UserSeasonID,
 		order.MerchantSeasonID,
 		order.TotalAmount,
 	)
@@ -215,7 +214,7 @@ func (s *Service) PayOrder(orderSeasonID, buyerSeasonID string, method string) (
 	licenseCode, err := s.licenseGen.Generate(
 		order.ProductSeasonID,
 		order.SeasonID,
-		order.BuyerSeasonID,
+		order.UserSeasonID,
 		order.MaxDevices,
 		order.LicenseDurationDays,
 	)
@@ -252,7 +251,7 @@ func (s *Service) RenewOrder(orderSeasonID, buyerSeasonID string) (*Order, error
 	if err != nil {
 		return nil, err
 	}
-	if origOrder.BuyerSeasonID != buyerSeasonID {
+	if origOrder.UserSeasonID != buyerSeasonID {
 		return nil, ErrNoPermission
 	}
 	if origOrder.Status != StatusPaid && origOrder.Status != StatusActivated && origOrder.Status != StatusExpired {
@@ -278,7 +277,7 @@ func (s *Service) RenewOrder(orderSeasonID, buyerSeasonID string) (*Order, error
 		SeasonID:            seasonID,
 		ProductSeasonID:     origOrder.ProductSeasonID,
 		MerchantSeasonID:    origOrder.MerchantSeasonID,
-		BuyerSeasonID:       buyerSeasonID,
+		UserSeasonID:        buyerSeasonID,
 		ProductName:         origOrder.ProductName,
 		ProductCover:        origOrder.ProductCover,
 		UnitPrice:           *prod.RenewalPrice,
@@ -306,7 +305,7 @@ func (s *Service) CancelOrder(orderSeasonID, buyerSeasonID string) (*Order, erro
 	if err != nil {
 		return nil, err
 	}
-	if order.BuyerSeasonID != buyerSeasonID {
+	if order.UserSeasonID != buyerSeasonID {
 		return nil, ErrNoPermission
 	}
 	if order.Status != StatusPending {

@@ -229,9 +229,13 @@
         <view class="mp-btn-ghost" @tap="goBack">
           <text>取消</text>
         </view>
-        <view class="mp-btn-primary" :class="{ disabled: submitting }" @tap="handleSubmit">
+        <view class="mp-btn-draft" :class="{ disabled: submitting }" @tap="handleSaveDraft">
           <text v-if="submitting" class="loader-sm"></text>
-          <text>{{ isEdit ? '保存修改' : '发布商品' }}</text>
+          <text>{{ isEdit ? '保存修改' : '保存草稿' }}</text>
+        </view>
+        <view class="mp-btn-primary" :class="{ disabled: submitting }" @tap="handleSubmitForReview">
+          <text v-if="submitting" class="loader-sm"></text>
+          <text>提交审核</text>
         </view>
       </view>
     </view>
@@ -367,7 +371,7 @@ function validate() {
   return true
 }
 
-async function handleSubmit() {
+async function doSave(statusValue) {
   if (submitting.value) return
   if (!validate()) return
   submitting.value = true
@@ -385,10 +389,10 @@ async function handleSubmit() {
         license_duration_days: form.license_duration_days ? Number(form.license_duration_days) : null,
         max_devices: Number(form.max_devices),
         renewal_price: form.renewal_price !== null && form.renewal_price !== '' ? Number(form.renewal_price) : null,
-        status: form.status
+        status: statusValue
       }
       await updateProduct(editId.value, updates)
-      uni.showToast({ title: '保存成功', icon: 'success' })
+      uni.showToast({ title: statusValue === 1 ? '已提交审核' : '保存成功', icon: 'success' })
     } else {
       const data = {
         name: form.name,
@@ -401,17 +405,29 @@ async function handleSubmit() {
         license_type: Number(form.license_type),
         license_duration_days: form.license_duration_days ? Number(form.license_duration_days) : null,
         max_devices: Number(form.max_devices),
-        renewal_price: form.renewal_price !== null && form.renewal_price !== '' ? Number(form.renewal_price) : null
+        renewal_price: form.renewal_price !== null && form.renewal_price !== '' ? Number(form.renewal_price) : null,
+        status: statusValue
       }
       await createProduct(data)
-      uni.showToast({ title: '发布成功', icon: 'success' })
+      uni.showToast({ title: statusValue === 1 ? '已提交审核' : '已保存草稿', icon: 'success' })
     }
-    setTimeout(() => uni.navigateBack(), 800)
+    // 跳转到我发布的商品页，按操作类型定位到对应tab
+    uni.redirectTo({ url: `/pages/my/products?status=${statusValue}` })
   } catch (err) {
     uni.showToast({ title: err?.message || '保存失败', icon: 'none' })
   } finally {
     submitting.value = false
   }
+}
+
+// 保存草稿：status=0
+function handleSaveDraft() {
+  doSave(0)
+}
+
+// 提交审核：status=1
+function handleSubmitForReview() {
+  doSave(1)
 }
 
 function goBack() {
@@ -905,6 +921,16 @@ function onGuardPaid() {
   z-index: 100;
 }
 
+/* H5 端避开左侧边栏 */
+/* #ifdef H5 */
+@media (min-width: 481px) {
+  .action-bar {
+    left: 260rpx;
+    transition: left 0.25s ease;
+  }
+}
+/* #endif */
+
 .mp-btn-ghost {
   display: flex;
   align-items: center;
@@ -919,12 +945,32 @@ function onGuardPaid() {
   font-weight: 600;
 }
 
-.mp-btn-primary {
+.mp-btn-draft {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12rpx;
   flex: 2;
+  height: 88rpx;
+  background: var(--bg-2);
+  color: var(--text-0);
+  border: 1rpx solid var(--border);
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.mp-btn-draft:active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.mp-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  flex: 3;
   height: 88rpx;
   background: var(--accent);
   color: #050810;
@@ -934,11 +980,13 @@ function onGuardPaid() {
   box-shadow: 0 0 26rpx rgba(0, 255, 136, 0.28);
 }
 
-.mp-btn-primary.disabled {
+.mp-btn-primary.disabled,
+.mp-btn-draft.disabled {
   opacity: 0.6;
 }
 
-.mp-btn-primary:active {
+.mp-btn-primary:active,
+.mp-btn-draft:active {
   transform: translateY(-2rpx);
 }
 

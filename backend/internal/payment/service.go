@@ -54,7 +54,7 @@ func (s *Service) SimulateWeChatPay(orderSeasonID, buyerSeasonID, merchantSeason
 		Season:           SeasonDefault,
 		SeasonID:         seasonID,
 		OrderSeasonID:    orderSeasonID,
-		BuyerSeasonID:    buyerSeasonID,
+		UserSeasonID:     buyerSeasonID,
 		MerchantSeasonID: merchantSeasonID,
 		Amount:           amount,
 		Method:           MethodWechat,
@@ -108,7 +108,7 @@ func (s *Service) ListPaymentsByOrder(orderSeasonID string) ([]Payment, error) {
 
 // ListPaymentsParams 支付记录列表查询参数
 type ListPaymentsParams struct {
-	BuyerSeasonID    string
+	UserSeasonID     string
 	MerchantSeasonID string
 	Status           *int8
 	Page             int
@@ -125,8 +125,8 @@ func (s *Service) ListPayments(p *ListPaymentsParams) ([]Payment, int64, error) 
 	}
 
 	q := s.db.Model(&Payment{})
-	if p.BuyerSeasonID != "" {
-		q = q.Where("buyer_season_id = ?", p.BuyerSeasonID)
+	if p.UserSeasonID != "" {
+		q = q.Where("user_season_id = ?", p.UserSeasonID)
 	}
 	if p.MerchantSeasonID != "" {
 		q = q.Where("merchant_season_id = ?", p.MerchantSeasonID)

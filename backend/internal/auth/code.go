@@ -159,6 +159,7 @@ func (s *Service) autoRegister(emailAddr, registerIP string) (*user.User, error)
 		UUID:         uuid,
 		Season:       user.SeasonDefault,
 		SeasonID:     user.SeasonDefault + strconv.FormatInt(uuid, 10),
+		UserSeasonID: user.SeasonDefault + strconv.FormatInt(uuid, 10),
 		Username:     &emailAddr,
 		Email:        &emailAddr,
 		PasswordHash: hash,
@@ -175,9 +176,10 @@ func (s *Service) autoRegister(emailAddr, registerIP string) (*user.User, error)
 			return err
 		}
 		return tx.Create(&user.Profile{
-			UUID:     utils.GenID(),
-			SeasonID: newUser.SeasonID,
-			Nickname: nickname,
+			UUID:         utils.GenID(),
+			SeasonID:     newUser.SeasonID,
+			UserSeasonID: newUser.SeasonID,
+			Nickname:     nickname,
 		}).Error
 	})
 	if err != nil {

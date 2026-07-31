@@ -2,6 +2,7 @@
 // JWT token 双重持久化：uni.storage + localStorage（H5 端保证跨标签页不丢失）
 import { defineStore } from 'pinia'
 import { loginByCode, getMe, logout as apiLogout } from '@/api/auth'
+import { getProductStats } from '@/api/product'
 
 // 获取 token：优先 uni.storage，H5 回退 localStorage
 function getStoredToken() {
@@ -65,7 +66,9 @@ function removePersistedAuth() {
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: getStoredToken(),
-    user: getStoredUser()
+    user: getStoredUser(),
+    // 登录时自动拉取的商品状态统计缓存 { total, draft, pending, published }
+    productStats: { total: 0, draft: 0, pending: 0, published: 0 }
   }),
 
   getters: {
@@ -77,6 +80,7 @@ export const useAuthStore = defineStore('auth', {
     async login(email, code) {
       const res = await loginByCode({ email, code })
       this.setAuth(res.data.token, res.data.user)
+      this.fetchProductStats()
       return res
     },
 
@@ -88,6 +92,7 @@ export const useAuthStore = defineStore('auth', {
         const res = await getMe()
         this.user = res.data.user
         persistUser(this.user)
+        this.fetchProductStats()
         return this.user
       } catch (e) {
         // 401: JWT 过期 / 失效，清除登录态
@@ -96,6 +101,17 @@ export const useAuthStore = defineStore('auth', {
         }
         // 网络异常等不清理 token，保留登录态
         return null
+      }
+    },
+
+    // 拉取商品状态统计并缓存
+    async fetchProductStats() {
+      if (!this.token) return
+      try {
+        const res = await getProductStats()
+        this.productStats = res.data
+      } catch (_) {
+        // 统计查询失败不影响主流程
       }
     },
 

@@ -55,7 +55,7 @@ type Product struct {
 	UUID                int64          `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
 	Season              string         `gorm:"column:season;type:varchar(2);not null;default:s1" json:"season"`
 	SeasonID            string         `gorm:"column:season_id;type:varchar(32);uniqueIndex" json:"season_id"`
-	MerchantSeasonID    string         `gorm:"column:merchant_season_id;type:varchar(32);not null;index" json:"merchant_season_id"`
+	UserSeasonID        string         `gorm:"column:user_season_id;type:varchar(32);not null;index" json:"user_season_id"` // 发布商品的商家用户
 	Name                string         `gorm:"column:name;type:varchar(128);not null" json:"name"`
 	Subtitle            string         `gorm:"column:subtitle;type:varchar(255)" json:"subtitle,omitempty"`
 	Description         string         `gorm:"column:description;type:text" json:"description,omitempty"`
@@ -92,6 +92,7 @@ type ProductPackage struct {
 	Season          string     `gorm:"column:season;type:varchar(2);not null;default:s1" json:"season"`
 	SeasonID        string     `gorm:"column:season_id;type:varchar(32);uniqueIndex" json:"season_id"`
 	ProductSeasonID string     `gorm:"column:product_season_id;type:varchar(32);not null;index" json:"product_season_id"`
+	UserSeasonID    string     `gorm:"column:user_season_id;type:varchar(32);not null;index" json:"user_season_id"` // 商品所属用户（继承自 products）
 	Version         string     `gorm:"column:version;type:varchar(32);not null" json:"version"`
 	FilePath        string     `gorm:"column:file_path;type:varchar(512);not null" json:"file_path"`
 	FileSize        int64      `gorm:"column:file_size;type:bigint;not null;default:0" json:"file_size"`
@@ -114,6 +115,7 @@ type ReviewLog struct {
 	UUID            int64     `gorm:"column:uuid;type:bigint;uniqueIndex" json:"uuid"`
 	SeasonID        string    `gorm:"column:season_id;type:varchar(32);uniqueIndex" json:"season_id"`
 	ProductSeasonID string    `gorm:"column:product_season_id;type:varchar(32);not null;index" json:"product_season_id"` // 被审核商品
+	UserSeasonID    string    `gorm:"column:user_season_id;type:varchar(32);not null;index" json:"user_season_id"`       // 被审核商品的商家用户
 	AdminSeasonID   string    `gorm:"column:admin_season_id;type:varchar(32);not null" json:"admin_season_id"`           // 审核管理员
 	Action          string    `gorm:"column:action;type:varchar(10);not null" json:"action"`                             // approve / reject
 	Reason          string    `gorm:"column:reason;type:varchar(500)" json:"reason,omitempty"`                           // 审核意见

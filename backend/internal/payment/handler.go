@@ -43,7 +43,7 @@ func (h *Handler) List(c *gin.Context) {
 	if role == "merchant" {
 		params.MerchantSeasonID = userSeasonID
 	} else {
-		params.BuyerSeasonID = userSeasonID
+		params.UserSeasonID = userSeasonID
 	}
 	if statusStr := c.Query("status"); statusStr != "" {
 		if s, err := strconv.Atoi(statusStr); err == nil {

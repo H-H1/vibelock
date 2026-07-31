@@ -6,6 +6,11 @@ export function getProducts(params = {}) {
   return api.get('/products', params)
 }
 
+// 商品状态统计（需登录，返回 {total, draft, pending, published}）
+export function getProductStats() {
+  return api.get('/products/stats')
+}
+
 // 商品详情
 export function getProductDetail(seasonId) {
   return api.get(`/products/${seasonId}`)

@@ -48,11 +48,6 @@
         <text class="stat-num stat-amber">{{ stats.draft }}</text>
         <text class="stat-label">草稿</text>
       </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item">
-        <text class="stat-num">{{ stats.sales }}</text>
-        <text class="stat-label">总销量</text>
-      </view>
     </view>
 
     <!-- 筛选 + 列表 -->
@@ -190,7 +185,7 @@
 
 <script setup>
 import { ref, computed, reactive } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onShow, onLoad } from '@dcloudio/uni-app'
 import { getProducts, deleteProduct, updateProduct } from '@/api/product'
 import { useAuthStore } from '@/store/auth'
 import ThemeFab from '@/components/ThemeFab.vue'
@@ -201,16 +196,17 @@ const list = ref([])
 const total = ref(0)
 const page = ref(1)
 const pageSize = 10
-const loading = ref(false)
-const activeStatus = ref('')
 
-const stats = reactive({ total: 0, published: 0, pending: 0, draft: 0, sales: 0 })
+const activeStatus = ref('') // 默认全部
+
+// 统计从 auth store 缓存读取（登录时已拉取）
+const stats = computed(() => authStore.productStats)
 
 const tabs = computed(() => [
-  { label: '全部', value: '', count: stats.total },
-  { label: '已上架', value: '2', count: stats.published },
-  { label: '待审核', value: '1', count: stats.pending },
-  { label: '草稿', value: '0', count: stats.draft },
+  { label: '全部', value: '', count: authStore.productStats.total },
+  { label: '已上架', value: '2', count: authStore.productStats.published },
+  { label: '待审核', value: '1', count: authStore.productStats.pending },
+  { label: '草稿', value: '0', count: authStore.productStats.draft },
   { label: '已下架', value: '3' }
 ])
 
@@ -264,12 +260,6 @@ async function fetchList() {
     const res = await getProducts(params)
     list.value = res.data.list || []
     total.value = res.data.total || 0
-    // 统计数据
-    stats.total = total.value
-    stats.sales = list.value.reduce((s, i) => s + (i.sales_count || 0), 0)
-    stats.published = list.value.filter(i => i.status === 2).length
-    stats.pending = list.value.filter(i => i.status === 1).length
-    stats.draft = list.value.filter(i => i.status === 0).length
   } catch (err) {
     uni.showToast({ title: err?.message || '加载失败', icon: 'none' })
   } finally {
@@ -339,7 +329,14 @@ async function handleDelete(item) {
   })
 }
 
+onLoad((options) => {
+  if (options?.status) {
+    activeStatus.value = options.status
+  }
+})
+
 onShow(() => {
+  authStore.fetchProductStats()
   fetchList()
 })
 </script>

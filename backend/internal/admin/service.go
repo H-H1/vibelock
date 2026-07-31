@@ -100,7 +100,7 @@ func (s *Service) ReviewProduct(seasonID string, approve bool, reason string, ad
 			UUID:            ruuid,
 			SeasonID:        fmt.Sprintf("s1%d", ruuid),
 			ProductSeasonID: seasonID,
-			AdminSeasonID:   adminSeasonID,
+			UserSeasonID:    p.UserSeasonID,
 			Action:          action,
 			Reason:          reason,
 			CreatedAt:       now,

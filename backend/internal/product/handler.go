@@ -29,6 +29,7 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, authMiddleware gin.Handler
 	prod := rg.Group("/products")
 	{
 		prod.GET("", h.List)                          // 商品列表（搜索+分类+分页）
+		prod.GET("/stats", authMiddleware, h.Stats)   // 商品状态统计（需登录）
 		prod.GET("/:id", h.Detail)                    // 商品详情
 		prod.POST("", authMiddleware, h.Create)       // 发布商品（需登录）
 		prod.PUT("/:id", authMiddleware, h.Update)    // 编辑商品（需登录）
@@ -195,4 +196,16 @@ func (h *Handler) UploadPackage(c *gin.Context) {
 		return
 	}
 	response.Success(c, gin.H{"package": pkg})
+}
+
+// Stats 商品状态统计
+// GET /api/v1/products/stats
+func (h *Handler) Stats(c *gin.Context) {
+	userSeasonID := c.GetString("userSeasonID")
+	stats, err := h.svc.GetProductStats(userSeasonID)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, response.CodeInternalError, "统计查询失败")
+		return
+	}
+	response.Success(c, stats)
 }
